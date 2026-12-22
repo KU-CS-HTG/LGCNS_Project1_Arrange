@@ -50,7 +50,7 @@ MERGE = {
 
 
 def name_key(names: pd.Series) -> pd.Series:
-    """표기 차이를 지운 학과 이름 (노트북 7절과 같은 규칙)."""
+    """표기 차이를 지운 학과 이름 (노트북 6절과 같은 규칙)."""
     s = names.str.replace(r"[\s·ㆍ・‧.,]", "", regex=True).str.replace(r"\(.*?\)", "", regex=True)
     s = s.map(lambda x: re.sub(r"(전공|과|부)$", "", x) or x)
     known = set(s)
