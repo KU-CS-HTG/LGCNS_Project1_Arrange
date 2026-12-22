@@ -145,6 +145,7 @@ def flatten_notice(detail: dict[str, Any]) -> list[dict[str, Any]]:
     notice_id = str(notice["jobNoticeId"])
     company = notice.get("companyName") or ""
     rows = []
+    used_ids: set[str] = set()
 
     for rec in detail.get("recList", []):
         main_lines = html_to_lines(rec.get("mainTask"))
@@ -157,8 +158,20 @@ def flatten_notice(detail: dict[str, Any]) -> list[dict[str, Any]]:
             duty_lines, src = [], "none"
 
         role = clean_text(rec.get("jobGroupName") or "")
+        org = clean_text(rec.get("orgName") or "")
+
+        # slugify 가 40자에서 자르고, 한 공고에 조직만 다른 직무가 있어 ID 가 겹칠 수 있다.
+        # 처음 나온 직무는 기존 ID 를 그대로 둔다(extracted_raw.json 캐시 키 유지). 겹치는 것만 뒤에 조직명, 그래도 겹치면 번호.
+        job_id = base_id = f"{notice_id}-{slugify(role)}"
+        if job_id in used_ids:
+            job_id = base_id = f"{base_id}-{slugify(org)}"
+        n = 2
+        while job_id in used_ids:
+            job_id, n = f"{base_id}-{n}", n + 1
+        used_ids.add(job_id)
+
         rows.append({
-            "job_id": f"{notice_id}-{slugify(role)}",
+            "job_id": job_id,
             # ★ role_key: 공고가 달라도 같은 직무면 같은 키.
             #   실측 결과 'Robotics (RX)', 'DX Engineer', 'ERP' 등 5개 직무가
             #   서로 다른 공고에 중복 등장했다. 이걸 구분하지 않으면
@@ -166,7 +179,7 @@ def flatten_notice(detail: dict[str, Any]) -> list[dict[str, Any]]:
             "role_key": f"{slugify(company)}--{slugify(role)}",
             "company": company,
             "role": role,
-            "org": clean_text(rec.get("orgName") or ""),
+            "org": org,
             "career_type": notice.get("careerTypeName") or "기타",
             "duty_lines": duty_lines,
             "duties_source": src,
@@ -367,6 +380,9 @@ def run_curate() -> None:
 
     jobs: list[JobData] = []
     for row in rows:
+        if row["job_id"] not in extracted:          # extract 를 아직 안 돌린 직무는 건너뛰고 알린다
+            print(f"  ! 추출 결과 없음, 건너뜀: {row['job_id']} (python transform_v2.py extract)")
+            continue
         ext = JobExtraction(**extracted[row["job_id"]])
         source_all = row["duty_lines"] + row["required_lines"] + row["preferred_lines"]
 
