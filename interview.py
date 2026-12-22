@@ -51,7 +51,11 @@ from profile_manager import get_missing_areas, is_profile_complete, update_profi
 from question_agent import generate_next_question                    # noqa: E402  (main.py 의 적응형 질문)
 from schemas import StudentProfileAnalysis                            # noqa: E402
 
+import questions as wide
+from graph_store import graph_meta
 from vocab import TRAIT_TO_SKILL, canonicalize
+
+WIDE = bool(graph_meta().get("job_scope"))   # app.WIDE 와 같은 뜻
 
 AREAS = ["interest", "strength"]          # 우리 그래프가 받을 수 있는 두 영역만 (interview() 용)
 TRAIT_WEIGHT = 0.5                        # 성향에서 추정한 태그의 신뢰 가중치
@@ -146,6 +150,21 @@ def infer_orientation(profile: StudentProfileAnalysis) -> tuple[str | None, str]
     return result.tag, result.evidence
 
 
+class _LeanResult(BaseModel):
+    choice: Literal["1", "2", "3", "4", "5"] | None = Field(default=None, description="뚜렷하게 드러나는 것 하나. 근거가 없으면 null.")
+    evidence: str = Field(default="", description="판단 근거가 된 프로필 문장. choice 가 null 이면 빈 문자열.")
+
+
+def infer_lean(profile: StudentProfileAnalysis) -> tuple[str, str]:
+    """(다대학 그래프 전용) infer_orientation 의 다섯 갈래 판. (questions.LEANS 의 번호 또는 "", 근거)."""
+    text = profile_summary_text(profile, include_weakness=False)
+    if not text.strip():
+        return "", ""
+    prompt = ChatPromptTemplate.from_messages([("system", wide.ORIENTATION_SYSTEM), ("human", "{profile_text}")])
+    result = (prompt | _orientation_llm.with_structured_output(_LeanResult)).invoke({"profile_text": text})
+    return result.choice or "", result.evidence
+
+
 def profile_to_inputs(profile: StudentProfileAnalysis, intro: str | None = None,
                        extra_texts: list[str] | None = None) -> dict:
     """StudentProfileAnalysis(대화로 만들었든, 저장된 JSON 을 읽었든) → run() 이 받는 입력.
@@ -188,7 +207,12 @@ def profile_to_inputs(profile: StudentProfileAnalysis, intro: str | None = None,
             trait_evidence[TRAIT_TO_SKILL[t.trait]] = f"{t.trait} ← \"{t.evidence}\""
 
     # ── 성향 판단(예전 Q3 대신) — 사용자가 직접 답한 것과 같은 무게로 stated 쪽(interest_tags)에 얹는다.
-    orientation_tag, orientation_evidence = infer_orientation(profile)
+    lean = ""
+    if WIDE:                                                              # 태그가 아니라 순위에 쓴다 (app.run 의 answers[2])
+        lean, orientation_evidence = infer_lean(profile)
+        orientation_tag = None
+    else:
+        orientation_tag, orientation_evidence = infer_orientation(profile)
     if orientation_tag and orientation_tag not in interest_tags:
         interest_tags.append(orientation_tag)
         interest_evidence[orientation_tag] = orientation_evidence or "(전체 프로필에서 판단)"
@@ -197,7 +221,7 @@ def profile_to_inputs(profile: StudentProfileAnalysis, intro: str | None = None,
             "interest_tags": interest_tags, "interest_evidence": interest_evidence,
             "trait_tags": trait_tags, "trait_evidence": trait_evidence,
             "soft_traits": soft_traits, "trait_details": {t.trait: t.evidence for t in strong},
-            "orientation_tag": orientation_tag, "orientation_evidence": orientation_evidence,
+            "orientation_tag": orientation_tag, "orientation_evidence": orientation_evidence, "lean": lean,
             "profile_summary": profile_summary_text(profile), "profile": profile}
 
 

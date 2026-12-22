@@ -14,7 +14,11 @@ from graph_store import (find_majors_by_skills, find_jobs_by_skills,
                          subjects_for, count_majors, taggable_skills,
                          find_jobs_by_name, find_majors_for_job, major_strengths, graph_meta)
 
+import questions as wide
+
 load_dotenv()
+
+WIDE = bool(graph_meta().get("job_scope"))   # 다대학·다기업 그래프인가 → 질문을 questions.py 의 것으로 쓴다
 
 # 태그 목록은 사전(CANON) 전체가 아니라 **그래프에 실제로 있는 역량**만.
 #   사전에는 있지만 그래프엔 없는 역량(Problem Solving, Communication, Knowledge Graph — 전공 쪽 제외)이 태그가 되면
@@ -48,6 +52,8 @@ QUESTIONS = [
     "② 시스템을 설계하고 만들기 ③ 사람과 일정을 조율해 프로젝트 굴리기",
 ]
 FOLLOWUP_PREFIX = "조금 더 알려줄래? "
+if WIDE:
+    QUESTIONS = wide.QUESTIONS
 
 class Tags(BaseModel):
     # 하한을 두지 않는다 — "최대 5개"만 있어도 모델은 5개를 채우려 든다 (9/15 실측: '숫자에 강해요' → Cloud까지 채움).
@@ -99,6 +105,15 @@ def normalize_to_tags(answers: list[str]) -> list[str]:
     return list(dict.fromkeys(llm_tags + q3_to_tags(q3)))     # 순서 유지 + 중복 제거
 
 
+def read_answers(answers: list[str]) -> tuple[list[str], list[str]]:
+    """(다대학 그래프 전용) 답변 → (태그, 맞는 역량이 없는 관심 분야). 3번 답은 run() 이 순위에 반영한다."""
+    prompt = ChatPromptTemplate.from_messages([("system", wide.TAG_SYSTEM), ("human", "{answers}")])
+    text = wide.answers_text(answers)
+    res = (prompt | _llm.with_structured_output(wide.WideTags)).invoke({"tag_list": ", ".join(TAGS), "answers": text})
+    return ([t for t in dict.fromkeys(res.tags) if t in set(TAGS)],
+            [w for w in dict.fromkeys(res.unmatched) if w.strip() and w in text])       # 답변에 없는 말은 버린다
+
+
 TRAIT_TAG_WEIGHT = 0.5   # 성향에서 추정한 태그 — 근거가 아니라 연관에서 온 것이라 절반만 믿는다 (vocab.TRAIT_TO_SKILL 참고)
 
 
@@ -113,9 +128,18 @@ def run(answers: list[str], session: dict, trait_tags: list[str] | None = None,
       soft_traits     — 강점 성향(한글). 직무의 요구 태도와 대조 (동점 처리 전용, 점수 아님)
       profile_summary — [진로 추천] 문단에 배경으로 쓸 프로필 요약 (interview.profile_summary_text)
     """
-    tags = list(dict.fromkeys([t for t in (stated_tags or []) if t in set(TAGS)] + normalize_to_tags(answers)))
+    lean = wide.lean_keys(answers[2]) if WIDE and len(answers) > 2 else []
+    unmatched: list[str] = []
+    if WIDE:
+        found, unmatched = read_answers(answers)
+    else:
+        found = normalize_to_tags(answers)
+    tags = list(dict.fromkeys([t for t in (stated_tags or []) if t in set(TAGS)] + found))
 
-    if len(tags) < 2 and not session.get("asked_again"):     # 조건부 분기, 1회
+    if WIDE and not tags and not session.get("asked_again"):  # 관심 분야가 하나라도 잡히면 되묻지 않는다 (3번 답이 순위를 나눈다)
+        session["asked_again"] = True
+        return {"followup": wide.FOLLOWUP}
+    if not WIDE and len(tags) < 2 and not session.get("asked_again"):     # 조건부 분기, 1회
         session["asked_again"] = True
         return {"followup": QUESTIONS[0]}
 
@@ -128,6 +152,7 @@ def run(answers: list[str], session: dict, trait_tags: list[str] | None = None,
 
     # ① 전공 — limit을 크게 줘서 순위를 전부 받는다
     ranking = find_majors_by_skills(tags + inferred, limit=100, tag_weights=weights)
+    ranking = wide.lean_rerank(ranking, lean)
     if not ranking:
         return {"tags": tags, "empty": True}
     major = ranking[0]
@@ -153,7 +178,8 @@ def run(answers: list[str], session: dict, trait_tags: list[str] | None = None,
         subjects = subjects_for(major["id"], major_skills, k=3)
 
     return {"tags": tags, "inferred_tags": inferred, "ranking": ranking, "total_majors": count_majors(),
-            "major": major, "job": job, "jobs": jobs, "subjects": subjects, "profile_summary": profile_summary}
+            "major": major, "job": job, "jobs": jobs, "subjects": subjects, "profile_summary": profile_summary,
+            "lean": lean, "unmatched": unmatched}
 
 
 # ── 카드 헬퍼 (LLM 없음). 카드 = 사실(숫자·근거), 문단 = 말(LLM) — docs/20260916_render_v2_스펙.md
@@ -284,6 +310,13 @@ def render(r: dict) -> str:
     if r.get("inferred_tags"):                                             # 성향에서 추정한 태그는 근거 태그와 구분해 보여준다
         L += _wrap_items("(성향에서 추정: ", list(r["inferred_tags"]), IND, sep=" · ")
         L[-1] += ")"
+    if r.get("lean"):
+        L += _wrap_items("끌리는 일: ", [wide.LEANS[k][0] for k in r["lean"]], IND, sep=" · ")
+    for word in r.get("unmatched", []):                                    # 말없이 버리지 않는다
+        near = wide.related_majors(word)
+        L.append(f"{IND}※ '{word}' 은(는) 아직 이어 줄 역량이 없어서 추천에 넣지 못했어요.")
+        if near:
+            L.append(f"{IND}   이름이 관련된 전공: {', '.join(near)}")
     L.append("")
 
     # ── [전공]  ① 전수 순위 + 학생 태그가 어떻게 이어졌는지 (✓ 정확 / ≈ 계열 / ○ 미연결) + 역량 연결도 바
@@ -301,6 +334,8 @@ def render(r: dict) -> str:
     for tag, parent in sorted(fam.items()):
         L.append(f"{IND}≈ {tag} → {parent} 계열 (과목 {len(ev.get(parent, []))}개)")      # '계열로 커버' 는 74칸
     inferred = set(r.get("inferred_tags", []))
+    if m.get("lean_hits"):
+        L += _wrap_items("✓ 끌리는 일과 맞는 역량 — ", m["lean_hits"], IND, sep=" · ")
     missing = _unlinked(r)
     if missing:
         L += _wrap_items("○ 아직 안 이어진 역량 — ", [f"{t} (추정)" if t in inferred else t for t in missing], IND)
@@ -606,7 +641,7 @@ if __name__ == "__main__":
         # normalize_to_tags()/webapp.py/check.py 는 answers[2] 자리를 "Q3"로 취급해 자유 태거 입력에서 뺀다
         # (규칙 기반으로 따로 처리하려고). Q3 를 안 묻는 모드에서도 그 계약은 그대로 두고, 빈 문자열로
         # 자리만 맡아 둔다 — 그래야 재질문 답이 answers[3]에 붙어서 자유 태거 입력에 제대로 들어간다.
-        answers = iv["answers"] + [""]
+        answers = iv["answers"] + [iv.get("lean", "")]     # 다대학 그래프에서는 프로필로 판단한 번호가 들어온다
         trait_tags, stated_tags, soft_traits = iv["trait_tags"], iv["interest_tags"], iv["soft_traits"]
         profile_summary = iv.get("profile_summary")
         if iv["interest_evidence"]:

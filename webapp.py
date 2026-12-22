@@ -61,7 +61,7 @@ def _finalize(state: dict) -> dict:
     iv = state["interview"].finish()
     kw = dict(trait_tags=iv["trait_tags"], stated_tags=iv["interest_tags"],
               soft_traits=iv["soft_traits"], profile_summary=iv.get("profile_summary"))
-    answers = iv["answers"] + [""]   # answers[2] 자리는 normalize_to_tags() 가 "Q3 자리"로 취급 — 빈 문자열로 맡아둔다
+    answers = iv["answers"] + [iv.get("lean", "")]   # answers[2] 자리는 normalize_to_tags() 가 "Q3 자리"로 취급 — 빈 문자열로 맡아둔다
     result = run(answers, state["run_state"], **kw)
 
     if "followup" in result:
