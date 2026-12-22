@@ -1,8 +1,10 @@
 """고용24 공채속보 수집기 (공식 오픈API). lg_careers.py 의 대기업 확장판.
 
 준비:  .env 에 WORK24_API_KEY=발급받은키   (키는 커밋하거나 공유하지 않는다)
-실행:  python work24_careers.py sample     # 대기업 공고 5건만 받아 본문이 충분한지 확인 (먼저)
+실행:  python work24_careers.py count      # 기업 구분별 공고 수만 확인
+       python work24_careers.py sample     # 대기업 공고 5건만 받아 본문이 충분한지 확인
        python work24_careers.py            # 대기업 공고 전체
+       python work24_careers.py 10 40 50   # 기업 구분을 골라 전체 (10 대기업, 40 중견기업, 50 외국계기업)
 출력:  data_multi/work24/{sample|raw}_{YYYYMMDD}.json   API 응답을 그대로 옮긴 원본
 명세:  고용24 > OPEN-API > 채용정보 > 3. 공채속보 (목록 210L21, 상세 210D21)
 """
@@ -22,7 +24,7 @@ from dotenv import load_dotenv
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "data_multi" / "work24"
 API = "https://www.work24.go.kr/cm/openApi/call/wk/callOpenApiSvcInfo"
-LARGE_COMPANY = "10"          # coClcd: 10 대기업, 20 공기업, 30 공공기관, 40 중견기업, 50 외국계기업
+COMPANY_TYPES = {"10": "대기업", "20": "공기업", "30": "공공기관", "40": "중견기업", "50": "외국계기업"}   # coClcd
 PAGE_SIZE = 100
 DELAY = 0.5                   # 요청 사이 간격(초)
 
@@ -59,10 +61,17 @@ def fields(node: ET.Element) -> dict[str, str]:
     return {c.tag: (c.text or "").strip() for c in node if len(c) == 0}
 
 
-def fetch_list(limit: int | None = None) -> list[dict]:
+def count() -> None:
+    for code, name in COMPANY_TYPES.items():
+        totals = [int(call("210L21", callTp="L", startPage=1, display=1, coClcd=code, **extra).findtext(".//total") or 0)
+                  for extra in ({}, {"empWantedCareerCd": "30"})]
+        print(f"{code} {name}: 전체 {totals[0]}건, 신입 {totals[1]}건")
+
+
+def fetch_list(codes: list[str], limit: int | None = None) -> list[dict]:
     rows, page = [], 1
     while True:
-        root = call("210L21", callTp="L", startPage=page, display=min(limit or PAGE_SIZE, PAGE_SIZE), coClcd=LARGE_COMPANY)
+        root = call("210L21", callTp="L", startPage=page, display=min(limit or PAGE_SIZE, PAGE_SIZE), coClcd="|".join(codes))
         batch = [fields(n) for n in root.iter("dhsOpenEmpInfo")]
         rows += batch
         total = int(root.findtext(".//total") or 0)
@@ -80,9 +89,8 @@ def fetch_detail(seq: str) -> dict:
             "recruits": [fields(n) for n in root.iter("empRecrListInfo")]}
 
 
-def main(sample: bool) -> None:
-    load_dotenv(ROOT / ".env")
-    listing = fetch_list(limit=5 if sample else None)
+def main(codes: list[str], sample: bool = False) -> None:
+    listing = fetch_list(codes, limit=5 if sample else None)
     if not listing:
         raise SystemExit("받은 공고가 없습니다.")
     notices = []
@@ -111,6 +119,13 @@ def main(sample: bool) -> None:
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] not in ([], ["sample"]):
+    args = sys.argv[1:]
+    load_dotenv(ROOT / ".env")
+    if args == ["count"]:
+        count()
+    elif args == ["sample"]:
+        main(["10"], sample=True)
+    elif all(a in COMPANY_TYPES for a in args):
+        main(args or ["10"])
+    else:
         raise SystemExit(__doc__)
-    main(sample=sys.argv[1:] == ["sample"])
