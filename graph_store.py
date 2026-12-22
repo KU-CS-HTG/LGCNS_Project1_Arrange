@@ -189,11 +189,14 @@ def count_majors() -> int:
     return len({m["name"] for m in _load().get("majors", [])})
 
 def find_jobs_by_skills(skills: list[str], limit: int = 5, career_type: str | None = None,
-                        soft_traits: list[str] | None = None) -> list[dict]:
+                        soft_traits: list[str] | None = None,
+                        weights: dict[str, float] | None = None) -> list[dict]:
     """역량 태그 → 추천 직무. 갖춘 역량 / 채울 역량을 함께 돌려준다.
 
     career_type="신입" 이면 신입 공고만. 서비스 정의가 'LG 계열사 **신입** 직무 진로 추천' 이라
     취준생에게 경력·석박사 산학장학 공고가 1위로 나오는 걸 막는다 (실측 9/15: 웹/자바 입력에 '보험 SE (경력)' 이 1위).
+
+    weights: 전공이 역량을 기르는 정도(major_strengths). 주면 점수에 반영한다. 안 주면 원본과 같은 계산.
 
     soft_traits: 학생의 강점 성향(한글, user_analysis STANDARD_TRAITS). vocab.TRAIT_TO_SOFT 로 소프트 스킬로 바꿔
     직무의 요구 태도(job["soft"])와 대조한다. **점수에는 더하지 않고 동점일 때만** 2차 기준 —
@@ -226,7 +229,7 @@ def find_jobs_by_skills(skills: list[str], limit: int = 5, career_type: str | No
             "total": len(all_skills),
             "covered_count": len(exact) + len(family),
             # 집합 코사인에 계열 일치를 절반으로 얹는다. 분모 √(|user|×|직무 역량|) 는 역량을 길게 나열한 공고 보정 (기존 그대로)
-            "score": (len(exact) + FAMILY_WEIGHT * len(family)) / math.sqrt(len(user) * len(all_skills)),
+            "score": _job_score(exact, family, user, all_skills, weights),
             "soft_wanted": list(j.get("soft", [])),               # 직무가 요구하는 태도 (없으면 빈 리스트 = 알 수 없음)
             "soft_match": sorted(set(j.get("soft", [])) & user_soft),   # 그중 학생 성향과 맞는 것
         })
@@ -235,6 +238,27 @@ def find_jobs_by_skills(skills: list[str], limit: int = 5, career_type: str | No
     # "동점" = 인접한 직무와의 점수 차 ≤ TIE_EPS. (반올림으로 묶으면 0.4763/0.4714 처럼 경계에 걸린 쌍이 갈린다 — 실측)
     ranked.sort(key=lambda x: -x["score"])
     return _reorder_ties(ranked, key=lambda x: len(x["soft_match"]))[:limit]
+
+
+def major_strengths(major_id: str) -> dict[str, float] | None:
+    """전공의 역량별 강도(_strength). 그래프에 "weighted_jobs" 표시가 있을 때만 쓴다 — 원본 graph.json 의 결과는 그대로 둔다."""
+    if not _load().get("weighted_jobs"):
+        return None
+    for m in _load().get("majors", []):
+        if m["id"] == major_id:
+            return {s: _strength(len(via)) for s, via in m["develops"].items()}
+    return None
+
+
+def _job_score(exact: set[str], family: dict[str, str], user: set[str], need: set[str],
+               weights: dict[str, float] | None) -> float:
+    if weights is None:
+        return (len(exact) + FAMILY_WEIGHT * len(family)) / math.sqrt(len(user) * len(need))
+    # 근거 과목이 1개뿐인 역량은 1/3 만 센다. 분모를 1 밑으로 내리지 않아야 과목 하나로 이어진 전공(사학과 → 전략기획)이
+    # 정규화로 되살아나지 않는다.
+    hit = sum(weights.get(s, 1.0) for s in exact) + FAMILY_WEIGHT * sum(weights.get(p, 1.0) for p in family.values())
+    length = max(1.0, math.sqrt(sum(weights.get(s, 1.0) ** 2 for s in user)))
+    return min(1.0, hit / (length * math.sqrt(len(need))))
 
 
 TIE_EPS = 0.01   # 이 차이 안이면 기술 점수는 같은 급으로 본다

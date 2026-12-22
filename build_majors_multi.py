@@ -31,6 +31,7 @@ SUBJECTS = MULTI / "curriculum" / "common_by_major.csv"
 RAW = MULTI / "majors_raw.json"
 OUTPUT = bjm.OUT / "graph_multi_all.json"
 CHUNK = 12
+WEAK = 0.3        # 이보다 낮으면 이어지긴 해도 추천이라고 하기 어렵다
 SHOW = ["통계학과", "컴퓨터공학과", "산업공학과", "식품공학과", "약학과", "법학과", "간호학과", "소방방재학과", "시각디자인학과", "국어국문학과"]
 SAMPLE = ["컴퓨터공학", "통계학", "경영학", "간호학", "국어국문학"]
 
@@ -46,7 +47,8 @@ def report(graph: dict) -> None:
     print(f"전공 {len(graph['majors'])}개 / 직무 {len(graph['jobs'])}개 (고용24 {sum(j['source'] != 'LG' for j in graph['jobs'])}개, "
           f"신입 가능 {len(entry)}개, 회사 {len({j['company'] for j in graph['jobs']})}곳)")
     print(f"전공과 직무 양쪽에 있는 역량 {len(used & need)}개, 직무에만 있는 역량 {len(need - used)}개")
-    linked = {m["name"]: graph_store.find_jobs_by_skills(list(m["develops"]), limit=3, career_type="신입") for m in graph["majors"]}
+    linked = {m["name"]: graph_store.find_jobs_by_skills(list(m["develops"]), limit=3, career_type="신입",
+                                                         weights=graph_store.major_strengths(m["id"])) for m in graph["majors"]}
     empty = [n for n, js in linked.items() if not js]
     print(f"신입 직무가 하나도 안 이어지는 전공 {len(empty)}개: {', '.join(empty)}\n")
     for name in SHOW:
@@ -54,6 +56,8 @@ def report(graph: dict) -> None:
         print(f"■ {name} {develops}")
         for j in linked.get(name, []):
             print(f"    {j['score']:.2f} {j['company']} | {j['role'][:35]} | {j['have'] + list(j['family'])}")
+    weak = [n for n, js in linked.items() if js and js[0]["score"] < WEAK]
+    print(f"\n맞는 신입 공고가 부족한 전공 (1위 점수 {WEAK} 미만) {len(weak)}개: {', '.join(weak)}")
     print("\n전체 전공 — 역량(근거 과목 수) → 신입 직무 1위")
     for m in graph["majors"]:
         skills = ", ".join(f"{s}({len(v)})" for s, v in sorted(m["develops"].items(), key=lambda x: -len(x[1])))
@@ -97,7 +101,7 @@ def main(sample: bool = False) -> None:
         return
     if not majors:
         raise SystemExit("추출된 학과가 없습니다. API 키와 연결을 확인하세요.")
-    graph = {"skills": [], "is_a": dict(PARENT_EXT), "majors": majors, "jobs": bjm.graph_jobs()}
+    graph = {"skills": [], "is_a": dict(PARENT_EXT), "majors": majors, "jobs": bjm.graph_jobs(), "weighted_jobs": True}
     used = {s for m in majors for s in m["develops"]}
     jobs = {s for j in graph["jobs"] for s in j["requires"] + j["prefers"]}
     graph["skills"] = sorted(used | jobs | set(PARENT_EXT.values()))
