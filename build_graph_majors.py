@@ -270,7 +270,8 @@ def build(sample: int = 0) -> None:
         })
 
     graph = json.loads(GRAPH.read_text(encoding="utf-8")) if GRAPH.exists() else {"jobs": []}
-    graph["majors"] = majors
+    from build_graph_common import apply   # 통계학과는 전국 대학 공통 노드로 교체
+    graph["majors"] = majors = apply(majors)
     graph["is_a"] = dict(PARENT)          # IS_A 엣지 — build_graph_jobs.py 와 같은 출처(vocab.PARENT)
     major_skills = {s for m in majors for s in m["develops"]}
     job_skills = {s for j in graph.get("jobs", []) for s in j["requires"] + j["prefers"]}

@@ -15,17 +15,14 @@ import pandas as pd
 
 OUT = Path(__file__).resolve().parent / "data" / "curriculum" / "moe"
 
-# (학교명, 학부·과명). 학부 통계학과가 있는 7곳. 다른 전공으로 넓히려면 여기를 바꾼다.
-TARGETS = [
-    ("서울대학교", "통계학과"), ("연세대학교", "응용통계학과"), ("고려대학교", "통계학과"),
-    ("성균관대학교", "통계학과"), ("중앙대학교", "응용통계학과"),
-    ("한국외국어대학교", "통계학과"), ("서울시립대학교", "통계학과"),
-]
+# 대상: 학부·과명에 '통계'가 있는 대학. 한 대학의 여러 학과·주야는 합친다.
+KEYWORD = "통계"
+MIN_COURSES = 10      # 교육과정이 거의 입력되지 않은 곳은 뺀다 (분모만 키운다)
 
 
 def clean_name(name: str) -> str:
     """'데이터마이닝(STA4103)' → '데이터마이닝'. 로마 숫자는 영문 I 로 통일."""
-    name = re.sub(r"\s*\([A-Z]{3}\d{4}\)\s*$", "", str(name).strip())
+    name = re.sub(r"\s*\([A-Z]{2,5}\d{3,5}\)\s*$", "", str(name).strip())
     name = name.removeprefix("비대면-")          # 같은 과목의 비대면 분반
     return name.replace("Ⅱ", "II").replace("Ⅰ", "I")
 
@@ -40,18 +37,20 @@ def read_sheet(path: str) -> pd.DataFrame:
 
 def main(path: str) -> None:
     data = read_sheet(path)
+    g = data[(data["학교구분"] == "대학") & data["학부·과(전공)명"].str.contains(KEYWORD)]
+    out = pd.DataFrame({
+        "학교명": g["학교명"], "전공명": g["학부·과(전공)명"], "과목명": g["교육과정"].map(clean_name),
+        "이수구분": g["이수구분"], "학점": g["학점"], "교과목해설": g["교과목해설"], "학년도": g["조사년도"],
+    })
+    # 같은 대학의 같은 과목은 한 행. 해설이 있는 행을 남긴다
+    out = out.sort_values(["학교명", "과목명", "교과목해설"], na_position="last").drop_duplicates(["학교명", "과목명"])
+    size = out.groupby("학교명").size()
+    small = size[size < MIN_COURSES]
+    out = out[~out["학교명"].isin(small.index)]
     OUT.mkdir(parents=True, exist_ok=True)
-    for school, dept in TARGETS:
-        g = data[(data["학교명"] == school) & (data["학부·과(전공)명"] == dept)]
-        if g.empty:
-            raise SystemExit(f"{school} {dept} 를 찾지 못했습니다. 학교명 표기를 확인하세요.")
-        out = pd.DataFrame({
-            "학교명": school, "전공명": dept, "과목명": g["교육과정"].map(clean_name),
-            "이수구분": g["이수구분"], "학점": g["학점"], "교과목해설": g["교과목해설"],
-            "학년도": g["조사년도"],
-        }).drop_duplicates("과목명")
-        out.to_csv(OUT / f"{school}.csv", index=False, encoding="utf-8-sig")
-        print(f"{school} {dept}: {len(out)}과목, 해설 있음 {out['교과목해설'].notna().sum()}")
+    out.to_csv(OUT / "통계학.csv", index=False, encoding="utf-8-sig")
+    print(f"대학 {out['학교명'].nunique()}곳, {len(out)}행, 해설 있는 행 {out['교과목해설'].notna().sum()}")
+    print(f"과목 {MIN_COURSES}개 미만이라 제외: {small.to_dict()}")
 
 
 if __name__ == "__main__":
