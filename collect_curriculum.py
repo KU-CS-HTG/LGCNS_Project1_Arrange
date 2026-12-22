@@ -108,7 +108,7 @@ def main(names: list[str]) -> None:
         if not courses:
             raise RuntimeError(f"{short}: 과목이 0개. 페이지 구조가 바뀌었는지 확인")
         path = OUT / f"{short}_{today:%Y%m%d}.csv"
-        with path.open("w", encoding="utf-8-sig", newline="")   # 엑셀에서 한글이 깨지지 않게 as f:
+        with path.open("w", encoding="utf-8-sig", newline="") as f:   # 엑셀에서 한글이 깨지지 않게
             w = csv.writer(f)
             w.writerow(COLUMNS)
             w.writerows([school, campus, major, name, code, kind, "", today.isoformat(), url]
