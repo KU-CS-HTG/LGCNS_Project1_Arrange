@@ -24,7 +24,7 @@ NEW: list[tuple[str, str, str, str | None]] = [
     ("Supply Chain Management", r"구매|물류(?!.*(설비|장비))|재고|조달|공급망|\bSCM\b|입·?출고|입고|(?<!부)자재|(?<!인재 )소싱|협력사", r"물류|공급망|공급사슬|구매|재고|SCM", None),
     ("International Trade", r"통관|무역|관세|수출입|Tariff", r"무역|관세|통관(?!제)|국제(상무|통상|거래)|수출입", None),
     ("Occupational Safety", r"안전 ?(관리|공학|CM)|산업안전|안전 관련|\bEHS\b|방재|소방|산업재해|보건 ?관리|산업보건", r"산업안전|안전공학|(?<!아동)(?<!유아)안전관리|소방|방재(?!정)|방화|산업(보건|위생)|위험물|화재", None),
-    ("Facility Maintenance", r"설비.*(관리|유지|운전|운영|보전|메인|보존|점검)|시설.*(관리|운영)|유틸리티|예방보전|정비|장비.*(유지|점검|관리)|부품 교체", r"설비|보전(?!생물)|플랜트|유지관리", "Mechanical Engineering"),
+    ("Facility Maintenance", r"설비.*(관리|유지|운전|운영|보전|메인|보존|점검)|시설.*(관리|운영)|유틸리티|예방보전|정비|장비.*(유지보수|점검)|부품 교체", r"설비|보전(?!생물)|플랜트|유지관리", "Mechanical Engineering"),
     ("HVAC", r"공조|냉동|공기조화|냉각구조|열유동", r"공기조화|공조|냉동|열전달|건축(설비|환경)", "Mechanical Engineering"),
     ("Construction", r"건축(?!.*아키)|시공|(구조|기계|전기|공정)CM|증축", r"건축|(?<!도)시공|토목|건설|철근콘크리트", None),
     ("Law", r"법무|법률|(?<!관련 )법규|법령|컴플라이언스|공정거래|하도급|노동법|특허|법적|계약서|인허가", r"^(?!.*(의료|보건|식품|수산|동물|수의|약사|건축|소방|원자력|관광|장애|이민)).*((민|상|형|헌|노동|행정|소송|세|국제|경제|회사|지식재산|저작권|특허)법|법학|법률|법규|법령)", None),
@@ -38,7 +38,8 @@ NEW: list[tuple[str, str, str, str | None]] = [
     ("Media Content", r"콘텐츠|홍보|광고|미디어|영상(?! 장비)|Premiere|스토리텔링", r"콘텐츠|광고|홍보|PR|(?<!멀티)미디어(?! 독일)|(?<!공명)(?<!초음파)(?<!조영)(?<!방사선)(?<!보건)영상(?!학|해부|의학|진단|정보|처리)|(?<!기내)방송|스토리텔링", None),
     ("UI/UX Design", r"UI/UX|Figma|디자인 시스템|웹 디자인", r"UX|UI|사용자|인터페이스|인터랙션|웹디자인", "Design"),
     ("Graphic Design", r"그래픽|시각 디자인|일러스트|포토샵|Photoshop|Illustrator|(브랜드|패키지|전집|홍보물) ?디자인", r"그래픽|시각디자인|타이포|편집디자인|일러스트|패키지|브랜드디자인", "Design"),
-    ("Fashion", r"패션|의류|VMD", r"패션|의류|의복|텍스타일|복식", None),
+    # 의류학·패션디자인학의 핵심 역량이라 회사가 1곳(컬리)뿐이어도 남긴다 — 기준의 유일한 예외
+    ("Fashion", r"패션|의류", r"패션|의류|의복|텍스타일|복식", None),
 ]
 
 # 검사에서 떨어져 넣지 않은 것 (2026-12-22): 용접(과목이 있는 전공 없음 → Materials Engineering 으로 묶음),
@@ -64,7 +65,7 @@ EXISTING: list[tuple[str, str]] = [
     ("Chemical Engineering", r"화학(?!.*시뮬)"), ("Manufacturing", r"생산/제조|생산 ?기술|스마트팩토리|지능형 공장|디지털 제조|제조 (기술|도메인|AI|공정)|설비 (개발|제작|기술)"),
     ("Simulation", r"시뮬레이[션터]|Simulat|가상 검증"), ("MATLAB", r"MATLAB"), ("Simulink", r"Simulink"), ("CFD", r"\bCFD\b"), ("SEM", r"\bSEM\b"), ("Optimization", r"Gurobi|Xpress"),
     ("Accounting", r"회계|세무|결산|원가|감사"), ("Finance", r"재무|자금|금융|여신|증권|공시|\bIR\b|주주|투자|Valuation|가치 평가|채권"), ("Human Resources", r"인사(?!이트)|\bHR(D|BP)?\b|노무|노사|노경|채용|노동|취업규칙|단체교섭|복리후생|조직문화"),
-    ("Marketing", r"마케팅|시장 ?(및|분석|조사|동향)|브랜딩|브랜드|상품 ?(기획|개발)|신제품 기획|프로모션|캠페인"), ("Digital Marketing", r"퍼포먼스|이커머스|Google (Analytics|Search)|Adobe Analytics|\bSNS\b|디지털·소셜"),
+    ("Marketing", r"마케팅|시장 ?(및|분석|조사|동향)|브랜딩|브랜드(?! ?디자인)|상품 ?(기획|개발)|신제품 기획|프로모션|캠페인"), ("Digital Marketing", r"퍼포먼스|이커머스|Google (Analytics|Search)|Adobe Analytics|\bSNS\b|디지털·소셜"),
     ("Sales", r"영업|Sales|세일즈|거래처|고객 (발굴|관계)|판매채널|수주"), ("Design", r"디자인"),
 ]
 

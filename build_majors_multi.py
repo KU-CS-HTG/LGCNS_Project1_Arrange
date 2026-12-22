@@ -79,10 +79,13 @@ def main(sample: bool = False) -> None:
             key = f"{major}|{'/'.join(part)}"                    # 과목 묶음이 바뀌면 다시 묻는다
             if key not in cache:
                 chain = chain or bgm.build_chain()
-                result = bgm.call_llm(name, part, chain)
-                if result:                                      # 실패(빈 결과)는 저장하지 않아 다음에 다시 시도
-                    cache[key] = result
-                    RAW.write_text(json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8")
+                try:                                             # 실패만 저장하지 않는다. '역량 없음'(빈 목록)은 저장해야
+                    answer = chain.invoke({"major": name, "n": len(part), "subjects": "\n".join(f"- {s}" for s in part)})
+                except Exception as e:                           # 다시 묻지 않고, 실행할 때마다 결과가 바뀌지 않는다
+                    print(f"  ! 추출 실패 {name}: {type(e).__name__}")
+                    continue
+                cache[key] = [s.model_dump() for s in answer.skills]
+                RAW.write_text(json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8")
             raw += cache.get(key, [])
         found = {s["skill"]: valid_via(s["skill"], s["via"]) for s in bgm.filter_skills(raw, subjects)}
         skills = {s: via for s, via in found.items() if via}     # 같은 역량의 근거 과목은 여기서 합쳐진다
@@ -101,7 +104,10 @@ def main(sample: bool = False) -> None:
         return
     if not majors:
         raise SystemExit("추출된 학과가 없습니다. API 키와 연결을 확인하세요.")
-    graph = {"skills": [], "is_a": dict(PARENT_EXT), "majors": majors, "jobs": bjm.graph_jobs(), "weighted_jobs": True}
+    graph = {"skills": [], "is_a": dict(PARENT_EXT), "majors": majors, "jobs": bjm.graph_jobs(), "weighted_jobs": True,
+             "meta": {"job_scope": "대기업·중견기업 직무", "weak_score": WEAK, "sources": [
+                 "과목: 교육부 교육과정 자료(2026-09-28) — 10개 이상 대학에 있는 학과의 공통 과목",
+                 "공고: LG Careers https://careers.lg.com, 고용24 공채속보 https://www.work24.go.kr"]}}
     used = {s for m in majors for s in m["develops"]}
     jobs = {s for j in graph["jobs"] for s in j["requires"] + j["prefers"]}
     graph["skills"] = sorted(used | jobs | set(PARENT_EXT.values()))
