@@ -1,10 +1,11 @@
 """표준 학과별 공통 과목 → LLM 역량 추출 → data_multi/graph_multi_all.json
 
-실행 (.env 에 OPENAI_API_KEY 필요, 학과 1개당 LLM 1회):
+실행 (.env 에 OPENAI_API_KEY 필요, 과목 12개당 LLM 1회):
     python build_majors_multi.py sample     # 5개 학과만 시범 (먼저 눈으로 확인)
     python build_majors_multi.py            # 전체
 
-추출·검증은 원본 build_graph_majors.py 의 함수를 그대로 쓴다. 원출력은 data_multi/majors_raw.json 에
+추출·검증은 원본 build_graph_majors.py 의 함수를 그대로 쓴다. 다만 과목을 CHUNK 개씩 나눠 묻고 합친다.
+  한 번에 다 주면 역량이 빠졌다 (컴퓨터공학 28과목에서 네트워크·머신러닝·프로그래밍·보안 누락, 2026-12-22 시범). 원출력은 data_multi/majors_raw.json 에
 저장해, 다시 실행해도 이미 받은 학과는 부르지 않는다. 직무와 IS_A 는 원본 data/graph.json 에서 가져온다.
 결과로 앱을 돌리려면 GRAPH_PATH=data_multi/graph_multi_all.json
 """
@@ -24,6 +25,7 @@ MULTI = ROOT / "data_multi"
 SUBJECTS = MULTI / "curriculum" / "common_by_major.csv"
 RAW = MULTI / "majors_raw.json"
 OUTPUT = MULTI / "graph_multi_all.json"
+CHUNK = 12
 SAMPLE = ["컴퓨터공학", "통계학", "경영학", "간호학", "국어국문학"]
 
 
@@ -35,13 +37,18 @@ def main(sample: bool = False) -> None:
     chain, majors = None, []
     for major, g in table.groupby("표준학과"):
         name, subjects = f"{major}과", g["과목명"].tolist()     # 개설 대학이 많은 순
-        if major not in cache:
-            chain = chain or bgm.build_chain()
-            result = bgm.call_llm(name, subjects, chain)
-            if result:                                          # 실패(빈 결과)는 저장하지 않아 다음에 다시 시도
-                cache[major] = result
-                RAW.write_text(json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8")
-        skills = bgm.filter_skills(cache.get(major, []), subjects)
+        raw = []
+        for i in range(0, len(subjects), CHUNK):
+            part = subjects[i:i + CHUNK]
+            key = f"{major}|{'/'.join(part)}"                    # 과목 묶음이 바뀌면 다시 묻는다
+            if key not in cache:
+                chain = chain or bgm.build_chain()
+                result = bgm.call_llm(name, part, chain)
+                if result:                                      # 실패(빈 결과)는 저장하지 않아 다음에 다시 시도
+                    cache[key] = result
+                    RAW.write_text(json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8")
+            raw += cache.get(key, [])
+        skills = bgm.filter_skills(raw, subjects)                # 같은 역량의 근거 과목은 여기서 합쳐진다
         print(f"  {name} (과목 {len(subjects)}) → {[s['skill'] for s in skills]}")
         if skills:
             total = int(g["전체대학"].iloc[0])
