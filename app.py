@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 from vocab import CANON
 from graph_store import (find_majors_by_skills, find_jobs_by_skills,
                          subjects_for, count_majors, taggable_skills,
-                         find_jobs_by_name, find_majors_for_job)
+                         find_jobs_by_name, find_majors_for_job, major_strengths)
 
 load_dotenv()
 
@@ -136,9 +136,10 @@ def run(answers: list[str], session: dict, trait_tags: list[str] | None = None,
     #    evidence 는 태그와 매칭된 역량만 담고 있어서 그걸 넘기면 직무 추천이 태그에 끌려간다.
     #    실측(9/15): 태그 1개(Data Analysis)만 넘어가 역량 2개짜리 Consulting 이 매번 1위 — 전공의 나머지 5개 역량이 버려졌다.
     major_skills = major["skills"]
-    jobs = find_jobs_by_skills(major_skills, limit=3, career_type="신입", soft_traits=soft_traits)   # 정의: 신입 직무 추천. 1위 + 다음 후보 2개 (render 의 [다음 후보])
+    strengths = major_strengths(major["id"])                                # 다대학 그래프에서만 값이 있다
+    jobs = find_jobs_by_skills(major_skills, limit=3, career_type="신입", soft_traits=soft_traits, weights=strengths)   # 정의: 신입 직무 추천. 1위 + 다음 후보 2개 (render 의 [다음 후보])
     if not jobs:                                                            # 신입 공고와 안 이어지면 전체에서
-        jobs = find_jobs_by_skills(major_skills, limit=3, soft_traits=soft_traits)
+        jobs = find_jobs_by_skills(major_skills, limit=3, soft_traits=soft_traits, weights=strengths)
     job = jobs[0] if jobs else None
 
     # ③ 다리 과목 — 직무가 요구하고 전공도 가진 역량 기준.
