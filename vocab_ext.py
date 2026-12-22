@@ -1,0 +1,119 @@
+"""확장 어휘 — 원본 vocab.py 는 그대로 두고, LG 밖 공고까지 다룰 때만 쓴다.
+
+원본은 표현이 사전과 정확히 같아야 잡는다. 그런데 공고의 표현은 '품질 관리', '품질 개선 업무', 'QA 오퍼레이션' 처럼
+제각각이라 대부분 놓친다. 여기서는 (1) 원본 사전 → (2) 아래 키워드 규칙 순으로 본다. 한 표현이 여러 역량에 걸릴 수 있다.
+
+새 역량을 넣는 기준 (python vocab_ext.py 로 검사)
+  - 2개 이상 회사의 공고에 나온다 (LG 계열사는 모두 합쳐 1곳으로 센다)
+  - 그 역량을 기르는 과목이 있는 표준학과가 있다
+"""
+from __future__ import annotations
+
+import csv
+import re
+from collections import defaultdict
+from pathlib import Path
+
+from vocab import CANON, PARENT, canonicalize
+
+# (역량, 공고 표현 규칙, 과목명 규칙, 상위 역량)
+NEW: list[tuple[str, str, str, str | None]] = [
+    ("Quality Management", r"(?<!데이터 )(?<!서비스 )(?<!무선망 )품질(?! 지표)|\bQA\b|\bSQM\b|불량|(치수|외관).*검사|^검사 업무|검사 및 성적서", r"품질|신뢰성공학", "Industrial Engineering"),
+    ("Production Management", r"생산 ?(및 )?(관리|운영|계획|실적|업무|시스템|성|데이터|관련)|생산$|제조.*운영|제조 및 공정", r"생산(관리|운영|계획|시스템|경영)|제조(관리|시스템)", "Industrial Engineering"),
+    ("Industrial Engineering", r"산업공학|\bPI\(|프로세스 개선|5S|이산사건", r"산업공학|작업(관리|측정)|인간공학|경영과학|공정관리", None),
+    ("Supply Chain Management", r"구매|물류(?!.*(설비|장비))|재고|조달|공급망|\bSCM\b|입·?출고|입고|(?<!부)자재|(?<!인재 )소싱|협력사", r"물류|공급망|공급사슬|구매|재고|SCM", None),
+    ("International Trade", r"통관|무역|관세|수출입|Tariff", r"무역|관세|통관|국제(상무|통상|거래)|수출입", None),
+    ("Occupational Safety", r"안전 ?(관리|공학|CM)|산업안전|안전 관련|\bEHS\b|방재|소방|산업재해|보건 ?관리|산업보건", r"산업안전|안전공학|(?<!아동)(?<!유아)안전관리|소방|방재|방화|산업(보건|위생)|위험물|화재", None),
+    ("Facility Maintenance", r"설비.*(관리|유지|운전|운영|보전|메인|보존|점검)|시설.*(관리|운영)|유틸리티|예방보전|유지보수|정비|장비.*(유지|점검|관리)|부품 교체", r"설비|보전|플랜트|유지관리", "Mechanical Engineering"),
+    ("HVAC", r"공조|냉동|공기조화|냉각구조|열유동", r"공기조화|공조|냉동|열전달|건축(설비|환경)", "Mechanical Engineering"),
+    ("Construction", r"건축(?!.*아키)|시공|(구조|기계|전기|공정)CM|증축", r"건축|시공|토목|건설|철근콘크리트", None),
+    ("Law", r"법무|법률|법규|법령|컴플라이언스|공정거래|하도급|노동법|특허|법적|계약서|인허가", r"(민|상|형|헌|노동|행정|소송|세|국제|경제|회사|지식재산|저작권|특허)법|법학|법률|법규|법령", None),
+    ("Pharmaceutical Science", r"약학|의약품|제약|제제|신약|임상|약국", r"약물|약리|약학|제약|약제|의약|임상약", None),
+    ("Life Science", r"생명과학|바이오|생물|실험동물|대사체|비임상", r"생물학|생화학|생명과학|분자생물|세포|미생물|유전", None),
+    ("Food Science", r"식품|영양사|조리|식당|식음", r"식품|영양|조리|급식", None),
+    ("Economics", r"경제(?!성)", r"경제", None),
+    ("Business Strategy", r"(사업|경영|기업).*(전략|기획|발굴|개발|기회|모델|환경 분석)|(?<!이행 )(?<!보안 )전략 수립|경영 ?관리|경영지원|신사업|KPI|경영진단|AX 전략|DT 전략", r"경영전략|전략경영|창업|사업계획|벤처|경영정책", "Management"),
+    ("Real Estate", r"부동산", r"부동산", None),
+    ("Hospitality", r"객실|호텔|예약|카지노|관광|퇴실|레포츠", r"관광|호텔|호스피탈리티|항공(객실|서비스)|외식|카지노|서비스실무", None),
+    ("Media Content", r"콘텐츠|홍보|광고|미디어|영상(?! 장비)|Premiere|스토리텔링", r"콘텐츠|광고|홍보|PR|미디어|영상|방송|스토리텔링", None),
+    ("UI/UX Design", r"UI/UX|Figma|디자인 시스템|웹 디자인", r"UX|UI|사용자|인터페이스|인터랙션|웹디자인", "Design"),
+    ("Graphic Design", r"그래픽|시각 디자인|일러스트|포토샵|Photoshop|Illustrator|(브랜드|패키지|전집|홍보물) ?디자인", r"그래픽|시각디자인|타이포|편집디자인|일러스트|패키지|브랜드디자인", "Design"),
+    ("Fashion", r"패션|의류|VMD", r"패션|의류|의복|텍스타일|복식", None),
+]
+
+# 검사에서 떨어져 넣지 않은 것 (2026-12-22): 용접(과목이 있는 전공 없음 → Materials Engineering 으로 묶음),
+#   지식재산(LG 에만 있음 → Law 로 묶음), 환경공학·양자컴퓨팅(한 회사에만 있음), Excel 등 문서 도구(기르는 전공이 없음)
+
+# 원본에 이미 있는 역량을 더 넓게 잡는 규칙
+EXISTING: list[tuple[str, str]] = [
+    ("Cloud", r"클라우드|\bCloud\b|HelmChart|ArgoCD|\bECS\b|\bIaC\b|K8S"), ("AWS", r"\bAWS\b"), ("Kubernetes", r"K8S"), ("CI/CD", r"CI/CD"),
+    ("Security", r"보안(?!.*서비스 품질)|정보보호|모의 ?해킹|모의 공격|취약점|접근권한"), ("Network", r"네트[워웍]|TCP/IP|\bDNS\b|무선망"),
+    ("Machine Learning", r"\bAI\b|딥러닝|인공지능|DL/ML|VLM|Generative"), ("Deep Learning", r"딥러닝|Deep Learning|DL/ML"),
+    ("Computer Vision", r"Vision|객체 인식|시각 AI"), ("LLM", r"\bLLM\b|생성형|GenAI|언어 AI|Agentic|AI Agent"),
+    ("Data Analysis", r"데이터.*(분석|해석)|Tableau|Spotfire|Google Analytics|\bBI\b|지표 분석|예측 모[형델]"), ("Database", r"\bDB\b|MS-SQL|DBeaver|데이터 (아키텍처|플랫폼)|Delta Lake"),
+    ("Data Modeling", r"데이터.*모델링"), ("Statistics", r"통계|\bSAS\b|\bSPSS\b|실험 설계"),
+    ("Programming", r"프로그래밍 언어|\bC/C\b|JSP|ASP\.Net|Objective-C|PRO-C|HTML|\bCSS\b|Powershell|FastAPI"), ("C", r"C언어|C/C\+\+|PRO-C"), ("C++", r"C\+\+"), ("C#", r"C#"), ("Java", r"\bJava\b(?!Script)|JSP"),
+    ("Software Engineering", r"(S/W|SW|소프트웨어|애플리케이션|Application|플랫폼|웹|시스템 및 서비스|IT시스템|백엔드|Back-end).*(개발|연구|설계|현대화)|컴퓨터공학|요구사항 (분석|정의)|시스템 분석"),
+    ("Operating Systems", r"Linux|운영체제"), ("ERP", r"\bERP\b"), ("SAP", r"\bSAP\b"), ("Project Management", r"프로젝트.*(관리|총괄)|Project Manag|\bPMO?\b"),
+    ("Agile", r"Agile"), ("MSA", r"\bMSA\b"), ("Git", r"Gitlab"), ("ROS", r"\bROS\b"),
+    ("Robotics", r"로봇|로보틱스"), ("Control Engineering", r"제어(?! 플랫폼)|계측공학"), ("PLC", r"\bPLC\b"), ("Automation", r"자동화(?!.*(인프라|도구|S/W|운영))"), ("Digital Twin", r"Digital Twin|디지털 ?트윈"),
+    ("Mechanical Engineering", r"기계(?! 장비)|자동차공학|열역학|구조 해석|금형"), ("Mechanical Design", r"기구 ?설계|기구 부품|도면|3D (설계|CAD|modeling)|(제품|부품|장비|기계|설비) ?설계|치수 공차|UG/NX|기계설계|CATIA"), ("CATIA", r"CATIA"), ("Creo", r"Creo"), ("AutoCAD", r"AutoCAD"),
+    ("Electrical Engineering", r"전기(?!화학|차| 화학)|전자(?!기)|회로|\bHW\b|H/W|하드웨어|Embedded|MCU|전장"), ("Power Systems", r"전력"), ("BMS", r"\bBMS\b"), ("Telecommunications", r"3GPP|광통신|전파|Open5GS|SrsLTE|통신 관리|네트워크·통신"),
+    ("Semiconductor", r"반도체|PECVD|PEALD|플라즈마|\bIC\b"), ("Display", r"Display|Panel|Touch"), ("Optics", r"광학"),
+    ("Electrochemistry", r"전기 ?화학|배터리|전지|전극|양극|\bCell\b|셀 (개발|설계)"), ("Process Engineering", r"공정(?!거래|CM| 물류)"), ("Materials Engineering", r"소재|재료|재질|용접"), ("Metallurgical Engineering", r"금속"),
+    ("Chemical Engineering", r"화학(?!.*시뮬)"), ("Manufacturing", r"생산/제조|생산 ?기술|스마트팩토리|지능형 공장|디지털 제조|제조 (기술|도메인|AI|공정)|설비 (개발|제작|기술)"),
+    ("Simulation", r"시뮬레이[션터]|Simulat|가상 검증"), ("MATLAB", r"MATLAB"), ("Simulink", r"Simulink"), ("CFD", r"\bCFD\b"), ("SEM", r"\bSEM\b"), ("Optimization", r"Gurobi|Xpress"),
+    ("Accounting", r"회계|세무|결산|원가|감사"), ("Finance", r"재무|자금|금융|여신|증권|공시|\bIR\b|주주|투자|Valuation|가치 평가|채권"), ("Human Resources", r"인사(?!이트)|\bHR(D|BP)?\b|노무|노사|노경|채용|노동|취업규칙|단체교섭|복리후생|조직문화"),
+    ("Marketing", r"마케팅|시장 ?(및|분석|조사|동향)|브랜딩|브랜드|상품 ?(기획|개발)|신제품 기획|프로모션|캠페인"), ("Digital Marketing", r"퍼포먼스|이커머스|Google (Analytics|Search)|Adobe Analytics|\bSNS\b|디지털·소셜"),
+    ("Sales", r"영업|Sales|세일즈|거래처|고객 (발굴|관계)|판매채널|수주"), ("Design", r"디자인"),
+]
+
+RULES = [(s, re.compile(p, re.I)) for s, p, *_ in NEW] + [(s, re.compile(p, re.I)) for s, p in EXISTING]
+PARENT_EXT: dict[str, str] = {**PARENT, **{s: up for s, _, _, up in NEW if up}}
+SKILLS_EXT: list[str] = sorted(set(CANON.values()) | {s for s, *_ in NEW})
+
+_unknown = [s for s, _ in EXISTING if s not in set(CANON.values())]
+assert not _unknown, f"원본 어휘에 없는 이름: {_unknown}"
+
+
+def canonicalize_ext(term: str) -> list[str]:
+    """표현 하나 → 역량 목록. 상위 역량은 하위가 잡혔으면 뺀다 (그래프의 IS_A 가 이어 준다)."""
+    exact = canonicalize(term, strict=True)
+    if exact:
+        return [exact]
+    hits = list(dict.fromkeys(s for s, p in RULES if p.search(term)))
+    uppers = {PARENT_EXT.get(s) for s in hits}
+    return [s for s in hits if s not in uppers]
+
+
+def is_lg(company: str) -> bool:
+    return bool(re.match(r"LG|엘지|D&O|HSAD", company))
+
+
+def check(candidates: Path) -> None:
+    rows = list(csv.DictReader(candidates.open(encoding="utf-8-sig")))
+    majors = defaultdict(set)
+    path = Path(__file__).resolve().parent / "data_multi" / "curriculum" / "common_by_major.csv"
+    for r in csv.DictReader(path.open(encoding="utf-8-sig")):
+        for s, _, subject, _ in NEW:
+            if re.search(subject, r["과목명"]):
+                majors[s].add(r["표준학과"])
+    terms, firms = defaultdict(list), defaultdict(set)
+    missed = []
+    for r in rows:
+        hits = canonicalize_ext(r["표현"])
+        if not hits:
+            missed.append(r)
+        for s in hits:
+            terms[s].append(r["표현"])
+            firms[s] |= {"LG" if is_lg(c) else c for c in r["회사예시"].split(" / ")}
+    print(f"후보 {len(rows)}종 중 {len(rows) - len(missed)}종을 역량으로 묶음, {len(missed)}종은 어휘 밖")
+    print("\n새 역량 | 표현 수 | 회사 수 (LG 는 1곳) | 과목이 있는 전공 수")
+    for s, *_ in NEW:
+        ok = len(firms[s]) >= 2 and majors[s]
+        print(f"  {'○' if ok else '×'} {s} | {len(terms[s])} | {len(firms[s])} | {len(majors[s])} {sorted(majors[s])[:5]}")
+
+
+if __name__ == "__main__":
+    import sys
+    check(Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent / "data_multi" / "work24" / "skill_candidates.csv")

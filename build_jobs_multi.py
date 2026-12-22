@@ -22,6 +22,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from vocab import canonicalize_all
+from vocab_ext import NEW, canonicalize_ext, is_lg
 from work24_careers import OUT, ROOT
 
 LG_STAGED = ROOT / "data" / "staged_jobs.json"
@@ -174,6 +175,33 @@ def grounded(item: dict, row: dict) -> bool:
     return bool(words) and all(w in source for w in words)
 
 
+def skills_of(ext: dict) -> list[str]:
+    """확장 어휘로 본 이 직무의 역량."""
+    return list(dict.fromkeys(s for n in names(ext) for s in canonicalize_ext(n)))
+
+
+def coverage(rows: list[dict], got: dict[str, dict]) -> None:
+    """원본 어휘와 확장 어휘로 각각 역량 2개 이상 잡히는 직무 수 (2개 미만은 그래프에 넣지 않는다)."""
+    print("\n역량이 2개 이상 잡히는 직무 (원본 어휘 → 확장 어휘)")
+    done = [(r, got[r["job_id"]]) for r in rows if r["job_id"] in got]
+    for label, pick in (("LG", lambda r: r["source"] == "LG"), ("고용24", lambda r: r["source"] != "LG"),
+                        ("고용24 중 신입 가능", lambda r: r["source"] != "LG" and "신입" in r["career_type"])):
+        sel = [(r, e) for r, e in done if pick(r)]
+        old = sum(len(canonicalize_all(names(e))[0]) >= 2 for _, e in sel)
+        new = sum(len(skills_of(e)) >= 2 for _, e in sel)
+        print(f"  {label}: {len(sel)}개 중 {old} → {new}개")
+    jobs, firms = Counter(), defaultdict(set)
+    for r, e in done:
+        for s in skills_of(e):
+            jobs[s] += 1
+            firms[s].add("LG" if is_lg(r["company"]) else r["company"])
+    print("새 역량 (직무 수/회사 수, LG 는 1곳): " + ", ".join(f"{s}({jobs[s]}/{len(firms[s])})" for s, *_ in NEW))
+    few = [(r, e) for r, e in done if r["source"] != "LG" and len(skills_of(e)) < 2]
+    print(f"고용24에서 아직 2개 미만인 직무 {len(few)}개 중 앞 25개:")
+    for r, e in few[:25]:
+        print(f"  {r['company']} | {r['role'][:30]} | {', '.join(names(e))[:70]} → {skills_of(e)}")
+
+
 def extract(rows: list[dict]) -> dict[str, dict]:
     cache = json.loads(EXTRACTED.read_text(encoding="utf-8")) if EXTRACTED.exists() else {}
     todo = [r for r in rows if cache_key(r) not in cache]
@@ -233,7 +261,7 @@ def report(rows: list[dict], got: dict[str, dict]) -> None:
     print(f"어휘에 없는 표현 {len(ranked)}종 (2개 회사 이상 {sum(len(companies[k]) >= 2 for k in ranked)}종) → {CANDIDATES.relative_to(ROOT)}")
     print(f"공고에 없는 근거: {len(odd)}/{total}개" + "".join(f"\n  ※ {x}" for x in odd[:12]))
     print("상위 표현 (회사수/직무수):")
-    print(", ".join(f"{spelling[k].most_common(1)[0][0]}({len(companies[k])}/{len(jobs[k])})" for k in ranked[:120]))
+    print(", ".join(f"{spelling[k].most_common(1)[0][0]}({len(companies[k])}/{len(jobs[k])})" for k in ranked[:40]))
 
 
 def main(sample: bool) -> None:
@@ -255,9 +283,10 @@ def main(sample: bool) -> None:
                 print("  버림: " + ", ".join(f"{i['name']}[{i['kind']}]" for i in ext["items"] if i["kind"] not in KEEP))
                 if odd := [f"{i['name']} ← {i['evidence']!r}" for i in ext["items"] if not grounded(i, row)]:
                     print("  ※ 공고에 없는 근거: " + ", ".join(odd))
-                print(f"  → 지금 어휘로 잡힌 역량: {canonicalize_all(names(ext))[0]}")
+                print(f"  → 원본 어휘: {canonicalize_all(names(ext))[0]} / 확장 어휘: {skills_of(ext)}")
     else:
         report(rows, got)
+        coverage(rows, got)
 
 
 if __name__ == "__main__":
