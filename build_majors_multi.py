@@ -31,7 +31,7 @@ SUBJECTS = MULTI / "curriculum" / "common_by_major.csv"
 RAW = MULTI / "majors_raw.json"
 OUTPUT = bjm.OUT / "graph_multi_all.json"
 CHUNK = 12
-WEAK = 0.3        # 이보다 낮으면 이어지긴 해도 추천이라고 하기 어렵다
+WEAK = 0.4        # 이보다 낮으면 추천이라고 하기 어렵다. 0.3 이면 과목 1개로 이어진 전공(무용 0.35, 초등교육 0.37)이 빠져나간다
 SHOW = ["통계학과", "컴퓨터공학과", "산업공학과", "식품공학과", "약학과", "법학과", "간호학과", "소방방재학과", "시각디자인학과", "국어국문학과"]
 SAMPLE = ["컴퓨터공학", "통계학", "경영학", "간호학", "국어국문학"]
 

@@ -251,7 +251,8 @@ def major_strengths(major_id: str) -> dict[str, float] | None:
         return None
     for m in _load().get("majors", []):
         if m["id"] == major_id:
-            return {s: _strength(len(via)) for s, via in m["develops"].items()}
+            # 강도는 과목 3개에서 만점이라 23개(소방방재: 안전)와 3개(설비)가 동점이 된다 → 동점일 때만 순서가 갈릴 만큼 작은 값을 더한다
+            return {s: _strength(len(via)) + 0.001 * min(len(via), 25) for s, via in m["develops"].items()}
     return None
 
 
