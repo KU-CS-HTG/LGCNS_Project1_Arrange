@@ -1,0 +1,197 @@
+{
+  "간호학": [
+    {
+      "skill": "Management",
+      "via": [
+        "간호관리학1",
+        "간호관리학실습"
+      ]
+    },
+    {
+      "skill": "Health Assessment",
+      "via": [
+        "건강사정",
+        "건강사정실습"
+      ]
+    },
+    {
+      "skill": "Nursing Process",
+      "via": [
+        "간호과정",
+        "비판적사고와간호과정"
+      ]
+    },
+    {
+      "skill": "Communication",
+      "via": [
+        "인간관계와의사소통"
+      ]
+    },
+    {
+      "skill": "Ethics",
+      "via": [
+        "간호윤리"
+      ]
+    }
+  ],
+  "경영학": [
+    {
+      "skill": "Accounting",
+      "via": [
+        "재무회계",
+        "관리회계",
+        "세무회계",
+        "중급회계",
+        "회계원리",
+        "고급회계",
+        "회계감사"
+      ]
+    },
+    {
+      "skill": "Finance",
+      "via": [
+        "재무관리",
+        "투자론",
+        "기업재무"
+      ]
+    },
+    {
+      "skill": "Human Resources",
+      "via": [
+        "인적자원관리"
+      ]
+    },
+    {
+      "skill": "Marketing",
+      "via": [
+        "마케팅원론",
+        "소비자행동론",
+        "서비스마케팅",
+        "마케팅조사론",
+        "마케팅관리",
+        "마케팅전략",
+        "국제마케팅",
+        "소비자행동"
+      ]
+    },
+    {
+      "skill": "Statistics",
+      "via": [
+        "경영통계학",
+        "경영통계"
+      ]
+    },
+    {
+      "skill": "Management",
+      "via": [
+        "경영학원론",
+        "조직행동론",
+        "경영전략",
+        "경영과학",
+        "생산운영관리",
+        "품질경영",
+        "서비스운영관리",
+        "경영분석",
+        "비즈니스커뮤니케이션"
+      ]
+    }
+  ],
+  "컴퓨터공학": [
+    {
+      "skill": "Software Engineering",
+      "via": [
+        "소프트웨어공학"
+      ]
+    },
+    {
+      "skill": "Operating Systems",
+      "via": [
+        "운영체제"
+      ]
+    },
+    {
+      "skill": "Computer Architecture",
+      "via": [
+        "컴퓨터구조"
+      ]
+    },
+    {
+      "skill": "Computer Network",
+      "via": [
+        "컴퓨터네트워크"
+      ]
+    },
+    {
+      "skill": "Database",
+      "via": [
+        "데이터베이스"
+      ]
+    },
+    {
+      "skill": "Artificial Intelligence",
+      "via": [
+        "인공지능"
+      ]
+    },
+    {
+      "skill": "Algorithm",
+      "via": [
+        "알고리즘"
+      ]
+    },
+    {
+      "skill": "Data Structure",
+      "via": [
+        "자료구조"
+      ]
+    },
+    {
+      "skill": "Computer Graphics",
+      "via": [
+        "컴퓨터그래픽스"
+      ]
+    },
+    {
+      "skill": "Web Programming",
+      "via": [
+        "웹프로그래밍"
+      ]
+    }
+  ],
+  "통계학": [
+    {
+      "skill": "Statistics",
+      "via": [
+        "수리통계학",
+        "회귀분석",
+        "시계열분석",
+        "다변량분석",
+        "실험계획법",
+        "표본조사",
+        "범주형자료분석",
+        "통계학입문",
+        "통계계산",
+        "확률론",
+        "베이즈통계",
+        "비모수통계",
+        "품질관리",
+        "바이오통계",
+        "통계수학",
+        "금융통계"
+      ]
+    },
+    {
+      "skill": "Data Analysis",
+      "via": [
+        "데이터마이닝",
+        "탐색적자료분석·시각화"
+      ]
+    },
+    {
+      "skill": "Machine Learning",
+      "via": [
+        "머신러닝"
+      ]
+    }
+  ]
+}
