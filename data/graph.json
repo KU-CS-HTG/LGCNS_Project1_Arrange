@@ -1,0 +1,3273 @@
+{
+  "skills": [
+    "ABAP",
+    "AMR",
+    "AWS",
+    "Accounting",
+    "Agile",
+    "Algorithm",
+    "AngularJS",
+    "AutoCAD",
+    "Autonomous Driving",
+    "Azure",
+    "BMS",
+    "C",
+    "C#",
+    "C++",
+    "CATIA",
+    "CCNA",
+    "CCNP",
+    "CI/CD",
+    "Cadence Spectre",
+    "Ceramics",
+    "Chemical Engineering",
+    "Cloud",
+    "Communication",
+    "Computer Architecture",
+    "Computer Vision",
+    "Control Engineering",
+    "Creo",
+    "Data Analysis",
+    "Data Modeling",
+    "Database",
+    "Deep Learning",
+    "Design",
+    "DevOps",
+    "Digital Marketing",
+    "Digital Twin",
+    "Docker",
+    "EDX",
+    "ERP",
+    "Electrical Engineering",
+    "Electrochemistry",
+    "Energy Engineering",
+    "FDTD",
+    "Finance",
+    "Fiori",
+    "GCP",
+    "Git",
+    "Human Resources",
+    "Inventor",
+    "JMP",
+    "Java",
+    "JavaScript",
+    "Jenkins",
+    "Kubernetes",
+    "LLM",
+    "LangChain",
+    "LangGraph",
+    "LightTools",
+    "MATLAB",
+    "MSA",
+    "Machine Learning",
+    "Management",
+    "Manufacturing",
+    "Marketing",
+    "Materials Engineering",
+    "Mechanical Design",
+    "Mechanical Engineering",
+    "NLP",
+    "Network",
+    "Node.js",
+    "Numerical Analysis",
+    "Operating Systems",
+    "Optics",
+    "Optimization",
+    "OrCAD",
+    "Oracle",
+    "PLC",
+    "Polymer Engineering",
+    "PostgreSQL",
+    "Power Systems",
+    "Problem Solving",
+    "Process Engineering",
+    "Programming",
+    "Project Management",
+    "Prompt Engineering",
+    "PyTorch",
+    "Python",
+    "R",
+    "RAG",
+    "ROS",
+    "ROS2",
+    "React",
+    "Rheology",
+    "Robotics",
+    "S/4HANA",
+    "SAP",
+    "SEM",
+    "SPEOS",
+    "SQL",
+    "SVN",
+    "Sales",
+    "Security",
+    "Semiconductor",
+    "Setfos",
+    "Signal Processing",
+    "Simulation",
+    "Simulink",
+    "SmartSpice",
+    "Software Engineering",
+    "SolidWorks",
+    "Spring",
+    "Spring Boot",
+    "Statistics",
+    "Telecommunications",
+    "TensorFlow",
+    "Terraform",
+    "TypeScript",
+    "VBA",
+    "Vue.js",
+    "XRF",
+    "minitab"
+  ],
+  "is_a": {
+    "Oracle": "Database",
+    "SQL": "Database",
+    "Data Modeling": "Database",
+    "Graph DB": "Database",
+    "Neo4j": "Database",
+    "AWS": "Cloud",
+    "Azure": "Cloud",
+    "GCP": "Cloud",
+    "Docker": "Cloud",
+    "Kubernetes": "Cloud",
+    "DevOps": "Cloud",
+    "CI/CD": "Cloud",
+    "Terraform": "Cloud",
+    "Jenkins": "Cloud",
+    "Java": "Programming",
+    "Python": "Programming",
+    "JavaScript": "Programming",
+    "TypeScript": "Programming",
+    "C": "Programming",
+    "C++": "Programming",
+    "C#": "Programming",
+    "Node.js": "Programming",
+    "React": "Software Engineering",
+    "Vue.js": "Software Engineering",
+    "AngularJS": "Software Engineering",
+    "Spring": "Software Engineering",
+    "Spring Boot": "Software Engineering",
+    "MSA": "Software Engineering",
+    "Git": "Software Engineering",
+    "SVN": "Software Engineering",
+    "Version Control": "Software Engineering",
+    "Deep Learning": "Machine Learning",
+    "NLP": "Machine Learning",
+    "Computer Vision": "Machine Learning",
+    "LLM": "Machine Learning",
+    "RAG": "Machine Learning",
+    "LangChain": "Machine Learning",
+    "LangGraph": "Machine Learning",
+    "Prompt Engineering": "Machine Learning",
+    "Agile": "Project Management",
+    "PyTorch": "Deep Learning",
+    "TensorFlow": "Deep Learning",
+    "PostgreSQL": "Database",
+    "R": "Statistics",
+    "minitab": "Statistics",
+    "JMP": "Statistics",
+    "MATLAB": "Numerical Analysis",
+    "VBA": "Programming",
+    "BMS": "Electrical Engineering",
+    "Rheology": "Materials Engineering",
+    "SEM": "Materials Engineering",
+    "CATIA": "Mechanical Design",
+    "Creo": "Mechanical Design",
+    "SolidWorks": "Mechanical Design",
+    "AutoCAD": "Mechanical Design",
+    "Inventor": "Mechanical Design",
+    "Simulink": "Simulation",
+    "FDTD": "Simulation",
+    "SPEOS": "Simulation",
+    "LightTools": "Simulation",
+    "Setfos": "Simulation",
+    "SmartSpice": "Electrical Engineering",
+    "Cadence Spectre": "Electrical Engineering",
+    "ROS": "Robotics",
+    "ROS2": "Robotics",
+    "Autonomous Driving": "Robotics",
+    "PLC": "Robotics",
+    "AMR": "Robotics",
+    "Digital Twin": "Manufacturing",
+    "SAP": "ERP",
+    "S/4HANA": "ERP",
+    "Fiori": "ERP",
+    "ABAP": "ERP",
+    "Electrochemistry": "Chemical Engineering",
+    "Process Engineering": "Chemical Engineering",
+    "EDX": "Materials Engineering",
+    "XRF": "Materials Engineering",
+    "Power Systems": "Electrical Engineering",
+    "Telecommunications": "Electrical Engineering",
+    "OrCAD": "Electrical Engineering",
+    "CCNA": "Network",
+    "CCNP": "Network",
+    "Marketing": "Management",
+    "Accounting": "Management",
+    "Finance": "Management",
+    "Human Resources": "Management",
+    "Digital Marketing": "Marketing",
+    "Polymer Engineering": "Materials Engineering",
+    "Metallurgical Engineering": "Materials Engineering",
+    "Ceramics": "Materials Engineering",
+    "Glass": "Materials Engineering",
+    "Injection Molding": "Mechanical Engineering",
+    "Extrusion": "Mechanical Engineering",
+    "CFD": "Mechanical Engineering",
+    "Automation": "Mechanical Engineering",
+    "Display": "Electrical Engineering",
+    "Semiconductor": "Electrical Engineering",
+    "Semiconductor Packaging": "Semiconductor",
+    "Energy Engineering": "Electrical Engineering",
+    "Data Center": "Cloud",
+    "Sales": "Marketing",
+    "CRM": "Sales"
+  },
+  "majors": [
+    {
+      "id": "서울대학교--간호대학",
+      "school": "서울대학교",
+      "name": "간호대학",
+      "develops": {
+        "Statistics": [
+          "간호통계프로그래밍개론",
+          "간호통계학"
+        ],
+        "NLP": [
+          "인간관계와 의사소통"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--간호학과",
+      "school": "서울대학교",
+      "name": "간호학과",
+      "develops": {
+        "Statistics": [
+          "간호통계학"
+        ],
+        "Data Analysis": [
+          "간호통계프로그래밍개론"
+        ],
+        "Project Management": [
+          "간호관리학"
+        ],
+        "NLP": [
+          "간호정보학및실습"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--건설환경도시공학부",
+      "school": "서울대학교",
+      "name": "건설환경도시공학부",
+      "develops": {
+        "Project Management": [
+          "건설 공정관리",
+          "건설계획 및 관리",
+          "건설시스템종합설계"
+        ],
+        "Data Analysis": [
+          "건설환경 통계학"
+        ],
+        "Mechanical Engineering": [
+          "구조해석 1",
+          "구조해석 2",
+          "구조시스템계획"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--건축학과",
+      "school": "서울대학교",
+      "name": "건축학과",
+      "develops": {
+        "Mechanical Engineering": [
+          "건축재료역학 1"
+        ],
+        "Simulation": [
+          "건축환경시스템"
+        ],
+        "Computer Architecture": [
+          "건축과 컴퓨터"
+        ],
+        "Manufacturing": [
+          "기초스튜디오 1",
+          "기초스튜디오 2",
+          "기초스튜디오 3",
+          "기초스튜디오 4"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--건축학과(건축학전공(5년))",
+      "school": "서울대학교",
+      "name": "건축학과(건축학전공(5년))",
+      "develops": {
+        "Design": [
+          "디지털 디자인 스튜디오",
+          "디지털 디자인 연구",
+          "건축의장",
+          "실내설계"
+        ],
+        "Materials Engineering": [
+          "건축재료계획"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--경영대학",
+      "school": "서울대학교",
+      "name": "경영대학",
+      "develops": {
+        "Finance": [
+          "투자론",
+          "재무관리",
+          "재무제표분석 및 기업가치 평가",
+          "채권분석",
+          "파생금융상품론",
+          "기업가치금융"
+        ],
+        "Marketing": [
+          "마케팅관리",
+          "마케팅사례연구",
+          "마케팅조사론",
+          "마케팅특강",
+          "마케팅 애널리틱스",
+          "마케팅 모형",
+          "전략적 브랜드 관리",
+          "광고관리론"
+        ],
+        "Management": [
+          "인사관리",
+          "조직행동론",
+          "경영전략",
+          "경영정보론",
+          "경영과학",
+          "경영철학과 윤리",
+          "특수경영론",
+          "기업법",
+          "노사관계론"
+        ],
+        "Accounting": [
+          "중급회계 1",
+          "중급회계 2",
+          "회계감사",
+          "회계원리",
+          "회계정보와 경영의사결정",
+          "회계학특강"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--경영학과",
+      "school": "서울대학교",
+      "name": "경영학과",
+      "develops": {
+        "Data Analysis": [
+          "비즈니스 애널리틱스 개론",
+          "경영빅데이터분석개론"
+        ],
+        "Statistics": [
+          "재무와 기계학습"
+        ],
+        "Project Management": [
+          "스타트업 해커톤 캠프"
+        ],
+        "Marketing": [
+          "마케팅관리",
+          "디지털 마케팅",
+          "소비자행동",
+          "광고관리론"
+        ],
+        "Finance": [
+          "금융공학과 퀀트분석"
+        ],
+        "Management": [
+          "경영전략",
+          "조직이론",
+          "인사관리"
+        ],
+        "Accounting": [
+          "회계원리",
+          "세무회계",
+          "관리회계",
+          "고급회계",
+          "회계감사"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--경제학부",
+      "school": "서울대학교",
+      "name": "경제학부",
+      "develops": {
+        "Statistics": [
+          "경제통계학"
+        ],
+        "Data Analysis": [
+          "경제 분석을 위한 데이터 사이언스",
+          "경제분석 및 예측과 데이터지능 1"
+        ],
+        "Machine Learning": [
+          "경제분석을 위한 머신러닝"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--공예과",
+      "school": "서울대학교",
+      "name": "공예과",
+      "develops": {
+        "Manufacturing": [
+          "기초 금속공예",
+          "기초 도예",
+          "목공예",
+          "물레성형 기초",
+          "자유성형기법 1",
+          "자유성형기법 2",
+          "도자공예 ",
+          "금속공예 1",
+          "금속공예 2",
+          "금속공예 3",
+          "금속공예 4"
+        ],
+        "Design": [
+          "인체와 장식 1",
+          "인체와 장식 2",
+          "공예와 문화",
+          "공예의 발명",
+          "현대 공예론",
+          "장신구 1",
+          "장신구 2",
+          "장신구 3",
+          "장신구 4",
+          "금속형태와구조"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--교육학과",
+      "school": "서울대학교",
+      "name": "교육학과",
+      "develops": {
+        "Statistics": [
+          "교육연구를 위한 통계방법"
+        ],
+        "Data Analysis": [
+          "빅데이터와 학습자중심교육"
+        ],
+        "Machine Learning": [
+          "인공지능기반교육"
+        ],
+        "Project Management": [
+          "학교와 학급경영"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--국악과",
+      "school": "서울대학교",
+      "name": "국악과",
+      "develops": {
+        "Project Management": [
+          "국악공연기획"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--기계공학부",
+      "school": "서울대학교",
+      "name": "기계공학부",
+      "develops": {
+        "Mechanical Engineering": [
+          "기계공학개론",
+          "유체역학",
+          "응용유체역학",
+          "열전달",
+          "열역학",
+          "역학과 파동",
+          "동역학",
+          "메카트로닉스"
+        ],
+        "Mechanical Design": [
+          "기계제품설계",
+          "기계시스템설계 1",
+          "기계시스템설계 2"
+        ],
+        "Robotics": [
+          "로봇공학입문",
+          "로봇 비전"
+        ],
+        "Manufacturing": [
+          "재료와 제조공정",
+          "스마트 제조 실험",
+          "마이크로나노 가공생산"
+        ],
+        "Optimization": [
+          "최적설계"
+        ],
+        "Simulation": [
+          "컴퓨터시뮬레이션과 머신러닝"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--노어노문학과",
+      "school": "서울대학교",
+      "name": "노어노문학과",
+      "develops": {
+        "NLP": [
+          "러시아어학개론",
+          "러시아어 음성학: 발음과 억양",
+          "러시아어교육론",
+          "러시아어교재연구 및 지도법"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--농경제사회학부",
+      "school": "서울대학교",
+      "name": "농경제사회학부",
+      "develops": {
+        "Data Analysis": [
+          "경제통계학",
+          "농경제계량분석",
+          "경제수학"
+        ],
+        "Statistics": [
+          "경제통계학"
+        ],
+        "Project Management": [
+          "농식품 공급망 관리 ",
+          "농산업경영실습"
+        ],
+        "Digital Twin": [
+          "디지털 농식품 경제학",
+          "농식품 디지털 경영 및 e-비즈니스"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--농업생명과학대학",
+      "school": "서울대학교",
+      "name": "농업생명과학대학",
+      "develops": {
+        "Statistics": [
+          "통계학개론 및 실습"
+        ],
+        "Data Analysis": [
+          "4차 산업혁명과 농업 I"
+        ],
+        "Programming": [
+          "컴퓨터프로그래밍개론"
+        ],
+        "Machine Learning": [
+          "식품·동물생명공학개론"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--독어교육과",
+      "school": "서울대학교",
+      "name": "독어교육과",
+      "develops": {
+        "NLP": [
+          "독어번역연습",
+          "독어발음 및 듣기지도",
+          "기초독문법"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--동양화과",
+      "school": "서울대학교",
+      "name": "동양화과",
+      "develops": {
+        "Materials Engineering": [
+          "회화재료와 기법",
+          "한지제작기법"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--디자인과",
+      "school": "서울대학교",
+      "name": "디자인과",
+      "develops": {
+        "Design": [
+          "현대디자인론",
+          "편집디자인",
+          "제품디자인",
+          "정보인터랙션디자인",
+          "일러스트레이션",
+          "인간행태와디자인",
+          "리빙디자인",
+          "애니매이션",
+          "아이덴티티디자인",
+          "사회적이슈와디자인",
+          "사물인터랙션디자인",
+          "브랜드디자인프로젝트2",
+          "미디어디자인프로젝트2",
+          "브랜드디자인프로젝트1",
+          "그래픽디자인프로젝트1",
+          "그래픽디자인프로젝트2",
+          "제품인터랙션디자인프로젝트 1",
+          "제품인터랙션디자인프로젝트 2",
+          "리빙디자인프로젝트 1",
+          "리빙디자인프로젝트 2",
+          "바이오디자인",
+          "타이포그래피디자인1",
+          "타이포그래피디자인2",
+          "모빌리티디자인프로젝트 1",
+          "모빌리티디자인프로젝트 2",
+          "혼합매체드로잉",
+          "공간디자인기초",
+          "영상디자인",
+          "확장현실디자인",
+          "미디어디자인프로젝트1",
+          "디자인포트폴리오",
+          "디자인과 법률",
+          "운송디자인",
+          "디지털지오메트리",
+          "공간디자인",
+          "혼합재료모델링",
+          "3D그래픽디자인",
+          "서비스UX디자인",
+          "UI,UX디자인프로젝트2",
+          "UI,UX디자인프로젝트1",
+          "AI응용디자인",
+          "모션그래픽스",
+          "기초산업디자인",
+          "시각디자인기초",
+          "UI디자인프로그래밍",
+          "디자인요소와원리",
+          "VD컴퓨테이션",
+          "공간디자인프로젝트1",
+          "공간디자인프로젝트2",
+          "구조와재료디자인",
+          "기초시각디자인",
+          "디자인과 문화",
+          "디자인과정과방법",
+          "디자인기초1",
+          "디자인기초2",
+          "디자인리서치",
+          "디자인비즈니스",
+          "디자인사",
+          "디자인사진",
+          "제품서비스디자인"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--물리·천문학부(천문학전공)",
+      "school": "서울대학교",
+      "name": "물리·천문학부(천문학전공)",
+      "develops": {
+        "Data Analysis": [
+          "전산천문학"
+        ],
+        "Simulation": [
+          "천문관측 및 실험1",
+          "천문관측 및 실험2"
+        ],
+        "Statistics": [
+          "천체물리학개론1",
+          "천체물리학개론2"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--바이오시스템?소재학부",
+      "school": "서울대학교",
+      "name": "바이오시스템?소재학부",
+      "develops": {
+        "Machine Learning": [
+          "농업인공지능개론",
+          "기계학습 기초 및 바이오시스템공학 응용"
+        ],
+        "Mechanical Engineering": [
+          "유체역학 및 기계"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--사회교육과",
+      "school": "서울대학교",
+      "name": "사회교육과",
+      "develops": {
+        "Project Management": [
+          "사회과 수업 연구",
+          "사회과 교재연구 및 지도법"
+        ],
+        "Statistics": [
+          "경제와 사회"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--사회복지학과",
+      "school": "서울대학교",
+      "name": "사회복지학과",
+      "develops": {
+        "Data Analysis": [
+          "AI로 배우는 사회복지데이터분석"
+        ],
+        "Statistics": [
+          "사회복지조사"
+        ],
+        "Project Management": [
+          "사회복지프로그램 개발과 평가"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--사회학과",
+      "school": "서울대학교",
+      "name": "사회학과",
+      "develops": {
+        "Data Analysis": [
+          "사회연구를 위한 데이터과학",
+          "소셜 빅데이터 조사분석"
+        ],
+        "Statistics": [
+          "사회조사방법"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--산업공학과",
+      "school": "서울대학교",
+      "name": "산업공학과",
+      "develops": {
+        "Data Analysis": [
+          "데이터관리와 분석",
+          "데이터마이닝",
+          "빅데이터 산업응용"
+        ],
+        "Statistics": [
+          "산업공학통계"
+        ],
+        "Optimization": [
+          "최적화알고리즘",
+          "최적화모형 및 응용"
+        ],
+        "Simulation": [
+          "시뮬레이션"
+        ],
+        "Project Management": [
+          "기술경영 프로젝트(연합)"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--소비자아동학부(소비자학전공)",
+      "school": "서울대학교",
+      "name": "소비자아동학부(소비자학전공)",
+      "develops": {
+        "Data Analysis": [
+          "소비자빅데이터분석"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--소비자아동학부(아동가족학전공)",
+      "school": "서울대학교",
+      "name": "소비자아동학부(아동가족학전공)",
+      "develops": {
+        "Data Analysis": [
+          "아동가족트렌드와 빅데이터분석"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--수리과학부",
+      "school": "서울대학교",
+      "name": "수리과학부",
+      "develops": {
+        "Statistics": [
+          "확률미분방정식  ",
+          "금융수학 1",
+          "금융수학 2",
+          "측도이론과 확률"
+        ],
+        "Optimization": [
+          "최적화의 수학적 이론 및 계산"
+        ],
+        "Machine Learning": [
+          "심층신경망의 수학적 기초"
+        ],
+        "Numerical Analysis": [
+          "수치해석개론",
+          "수치선형대수"
+        ],
+        "Data Analysis": [
+          "수학적 모델링 및 전산실험"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--수의예과",
+      "school": "서울대학교",
+      "name": "수의예과",
+      "develops": {
+        "Statistics": [
+          "수의통계학"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--수의학과",
+      "school": "서울대학교",
+      "name": "수의학과",
+      "develops": {
+        "Statistics": [
+          "수의임상병리학"
+        ],
+        "Data Analysis": [
+          "수의진단검사의학 개론"
+        ],
+        "Machine Learning": [
+          "수의생물정보학"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--수학교육과",
+      "school": "서울대학교",
+      "name": "수학교육과",
+      "develops": {
+        "Statistics": [
+          "확률과 통계",
+          "데이터분석과 통계교육"
+        ],
+        "Data Analysis": [
+          "데이터분석과 통계교육"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--스마트시스템과학과",
+      "school": "서울대학교",
+      "name": "스마트시스템과학과",
+      "develops": {
+        "Machine Learning": [
+          "스마트시스템 기계학습 및 딥러닝"
+        ],
+        "Data Analysis": [
+          "환경 데이터 마이닝"
+        ],
+        "Cloud": [
+          "스마트시스템 클라우드 컴퓨팅"
+        ],
+        "Simulation": [
+          "식물모델링 및 시뮬레이션"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--식물생산과학부",
+      "school": "서울대학교",
+      "name": "식물생산과학부",
+      "develops": {
+        "Statistics": [
+          "실험통계학"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--식품?동물생명공학부",
+      "school": "서울대학교",
+      "name": "식품?동물생명공학부",
+      "develops": {
+        "Statistics": [
+          "식품통계학"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--식품영양학과",
+      "school": "서울대학교",
+      "name": "식품영양학과",
+      "develops": {
+        "Data Analysis": [
+          "식품영양연구를 위한 데이터사이언스 및 실습"
+        ],
+        "Project Management": [
+          "식품영양산업연구 인턴십1",
+          "식품영양산업연구 인턴십2"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--심리학과",
+      "school": "서울대학교",
+      "name": "심리학과",
+      "develops": {
+        "Statistics": [
+          "심리통계학"
+        ],
+        "Data Analysis": [
+          "심리학과 수학",
+          "심리측정과 검사",
+          "인간 뇌이미징의 데이터사이언스"
+        ],
+        "Machine Learning": [
+          "응용실험심리학"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--약학계열(6년제)",
+      "school": "서울대학교",
+      "name": "약학계열(6년제)",
+      "develops": {
+        "Statistics": [
+          "응용약학통계학"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--언론정보학과",
+      "school": "서울대학교",
+      "name": "언론정보학과",
+      "develops": {
+        "Data Analysis": [
+          "커뮤니케이션 데이터 분석",
+          "데이터 저널리즘 연습",
+          "데이터 저널리즘"
+        ],
+        "Statistics": [
+          "커뮤니케이션 양적연구방법론"
+        ],
+        "Machine Learning": [
+          "AI와 미디어"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--언어학과",
+      "school": "서울대학교",
+      "name": "언어학과",
+      "develops": {
+        "Data Analysis": [
+          "언어데이터과학",
+          "언어학을 위한 통계"
+        ],
+        "NLP": [
+          "언어와 정보처리",
+          "컴퓨터언어학"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--에너지자원공학과",
+      "school": "서울대학교",
+      "name": "에너지자원공학과",
+      "develops": {
+        "Chemical Engineering": [
+          "에너지자원전기화학",
+          "에너지자원물리화학 1",
+          "에너지자원물리화학 2",
+          "에너지자원처리공학",
+          "에너지소재열역학"
+        ],
+        "Energy Engineering": [
+          "에너지자원공학개론",
+          "신재생에너지",
+          "태양에너지공학",
+          "이산화탄소 포집, 활용, 저장"
+        ],
+        "Data Analysis": [
+          "에너지 데이터 사이언스"
+        ],
+        "Project Management": [
+          "에너지사업 타당성평가",
+          "에너지자원공학설계"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--원자핵공학과",
+      "school": "서울대학교",
+      "name": "원자핵공학과",
+      "develops": {
+        "Simulation": [
+          "핵공학 시뮬레이션 실습",
+          "핵재료 시뮬레이션 입문"
+        ],
+        "Mechanical Engineering": [
+          "열역학 및 원자력시스템"
+        ],
+        "Numerical Analysis": [
+          "수치해석기초"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--융합학습과학전공",
+      "school": "서울대학교",
+      "name": "융합학습과학전공",
+      "develops": {
+        "Machine Learning": [
+          "학습과학과 기계학습 ",
+          "AI 학습평가시스템",
+          "인공지능 입문 ",
+          "AI 학습플랫폼",
+          "인공지능과 수학학습"
+        ],
+        "Data Analysis": [
+          "학습데이터과학",
+          "학습과학을 위한 데이터 시각화"
+        ],
+        "Statistics": [
+          "학습연구를 위한 통계방법"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--응용생물화학부",
+      "school": "서울대학교",
+      "name": "응용생물화학부",
+      "develops": {
+        "Chemical Engineering": [
+          "고급응용생명화학",
+          "유기화학 1",
+          "유기화학 2",
+          "유기반응 및 합성화학",
+          "물리화학",
+          "생화학",
+          "분석화학"
+        ],
+        "Data Analysis": [
+          "응용생물학논문연구 1",
+          "응용생물학논문연구 2"
+        ],
+        "Statistics": [
+          "분석화학 및 실험"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--의예과",
+      "school": "서울대학교",
+      "name": "의예과",
+      "develops": {
+        "Data Analysis": [
+          "의료와 데이터사이언스"
+        ],
+        "Statistics": [
+          "기초의학통계학 및 실험"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--재료공학부",
+      "school": "서울대학교",
+      "name": "재료공학부",
+      "develops": {
+        "Materials Engineering": [
+          "재료공학원리",
+          "재료기계학습",
+          "재료공정통계분석 및 설계",
+          "재료구조분석",
+          "재료의 기계적 거동",
+          "재료열역학"
+        ],
+        "Chemical Engineering": [
+          "현대재료물리화학",
+          "유기재료화학",
+          "응용전기화학",
+          "재료물리화학"
+        ],
+        "Data Analysis": [
+          "재료기계학습",
+          "재료공정통계분석 및 설계"
+        ],
+        "Simulation": [
+          "재료종합설계",
+          "재료수치해석"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--전기?정보공학부",
+      "school": "서울대학교",
+      "name": "전기?정보공학부",
+      "develops": {
+        "Algorithm": [
+          "알고리즘의 기초"
+        ],
+        "Data Analysis": [
+          "신호 및 시스템",
+          "디지털신호처리의 기초"
+        ],
+        "Deep Learning": [
+          "딥러닝의 기초",
+          "기계학습 기초"
+        ],
+        "Computer Vision": [
+          "컴퓨터비전의 기초"
+        ],
+        "Programming": [
+          "프로그래밍방법론",
+          "컴퓨터 시스템 프로그래밍"
+        ],
+        "Simulation": [
+          "전기공학설계프로젝트"
+        ],
+        "Robotics": [
+          "로봇공학개론"
+        ],
+        "Electrical Engineering": [
+          "전기.정보공학개론",
+          "전기기기 및 제어",
+          "전력전자공학",
+          "전력 및 에너지시스템의 기초"
+        ],
+        "Network": [
+          "네트워크 프로토콜 설 계 및 실습"
+        ],
+        "Control Engineering": [
+          "제어공학개론"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--정치외교학부(외교학전공)",
+      "school": "서울대학교",
+      "name": "정치외교학부(외교학전공)",
+      "develops": {
+        "Data Analysis": [
+          "국제정치 자료분석"
+        ],
+        "Statistics": [
+          "무역과 투자의 국제정치경제",
+          "금융과 발전의 국제정치경제"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--정치외교학부(정치학전공)",
+      "school": "서울대학교",
+      "name": "정치외교학부(정치학전공)",
+      "develops": {
+        "Statistics": [
+          "계량정치"
+        ],
+        "Project Management": [
+          "정치학연습"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--제약학과(6년제)",
+      "school": "서울대학교",
+      "name": "제약학과(6년제)",
+      "develops": {
+        "Data Analysis": [
+          "약학데이터사이언스개론"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--조경?지역시스템공학부",
+      "school": "서울대학교",
+      "name": "조경?지역시스템공학부",
+      "develops": {
+        "Data Analysis": [
+          "조경 계량분석기법",
+          "GIS와 계량분석실습"
+        ],
+        "Project Management": [
+          "지역개발관리공학"
+        ],
+        "Mechanical Design": [
+          "조경드로잉 및 매체",
+          "조경컴퓨터그래픽"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--조선해양공학과",
+      "school": "서울대학교",
+      "name": "조선해양공학과",
+      "develops": {
+        "Signal Processing": [
+          "신호처리"
+        ],
+        "Mechanical Engineering": [
+          "유체역학기초",
+          "선박해양유체역학"
+        ],
+        "Mechanical Design": [
+          "컴퓨터이용선박설계"
+        ],
+        "Project Management": [
+          "조선해양프로젝트"
+        ],
+        "Machine Learning": [
+          "조선해양기계학습"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--지구과학교육과",
+      "school": "서울대학교",
+      "name": "지구과학교육과",
+      "develops": {
+        "Data Analysis": [
+          "해양지구과학 빅데이터처리"
+        ],
+        "Statistics": [
+          "대기지구과학 및 실험1",
+          "대기지구과학 및 실험2"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--지구환경과학부",
+      "school": "서울대학교",
+      "name": "지구환경과학부",
+      "develops": {
+        "Data Analysis": [
+          "지구환경 데이터과학"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--지리교육과",
+      "school": "서울대학교",
+      "name": "지리교육과",
+      "develops": {
+        "Data Analysis": [
+          "지리정보체계와 지리교육",
+          "원격탐사와 지리자료분석",
+          "공간분석과 지리교육"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--지리학과",
+      "school": "서울대학교",
+      "name": "지리학과",
+      "develops": {
+        "Data Analysis": [
+          "공간정보분석 1: 통계모형",
+          "공간정보분석 2: 머신러닝",
+          "공간정보분석 3: 시공간데이터사이언스"
+        ],
+        "Machine Learning": [
+          "공간정보분석 2: 머신러닝"
+        ],
+        "Statistics": [
+          "공간정보분석 1: 통계모형"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--첨단융합학부",
+      "school": "서울대학교",
+      "name": "첨단융합학부",
+      "develops": {
+        "Data Analysis": [
+          "데이터기반 의사결정",
+          "데이터과학개론",
+          "데이터 시각화와 탐색적 자료분석",
+          "고급 데이터 분석"
+        ],
+        "Machine Learning": [
+          "데이터마이닝과 기계학습",
+          "기계학습과 딥러닝"
+        ],
+        "Statistics": [
+          "보건의료자료분석을 위한 통계방법론",
+          "수리통계"
+        ],
+        "Computer Vision": [
+          "데이터기반 컴퓨터 비전"
+        ],
+        "Deep Learning": [
+          "딥러닝의 기초",
+          "딥러닝 가속기설계"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--컴퓨터공학부",
+      "school": "서울대학교",
+      "name": "컴퓨터공학부",
+      "develops": {
+        "Data Analysis": [
+          "데이터마이닝 개론"
+        ],
+        "Machine Learning": [
+          "기계학습 개론",
+          "인공지능"
+        ],
+        "Computer Vision": [
+          "컴퓨터비전"
+        ],
+        "Software Engineering": [
+          "소프트웨어공학",
+          "소프트웨어 개발의 원리와 실습"
+        ],
+        "Database": [
+          "데이터베이스"
+        ],
+        "Programming": [
+          "프로그래밍언어",
+          "프로그래밍연습",
+          "프로그래밍의 원리"
+        ],
+        "Algorithm": [
+          "알고리즘"
+        ],
+        "Operating Systems": [
+          "운영체제"
+        ],
+        "Computer Architecture": [
+          "컴퓨터구조"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--통계학과",
+      "school": "서울대학교",
+      "name": "통계학과",
+      "develops": {
+        "Machine Learning": [
+          "기계학습과 계산금융"
+        ],
+        "Data Analysis": [
+          "데이터마이닝 방법 및 실습",
+          "다변량자료분석 및 실습",
+          "생존자료분석 및 실습",
+          "시계열분석 및 실습",
+          "이산자료분석 및 실습",
+          "자료분석 및 실습",
+          "자료분석 심화방법론 및 실습"
+        ],
+        "Statistics": [
+          "수리통계 1",
+          "수리통계 2",
+          "베이즈통계 및 실습",
+          "비모수통계 및 실습",
+          "회귀분석 및 실습",
+          "확률의 개념 및 응용",
+          "확률과정론",
+          "통계계산",
+          "기초의학통계학 및 실험",
+          "전산통계 및 실험",
+          "통계적품질관리 및 실습",
+          "표본설계 및 조사실습",
+          "실험계획 및 실습",
+          "함수추정의 응용 및 실습"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--항공우주공학과",
+      "school": "서울대학교",
+      "name": "항공우주공학과",
+      "develops": {
+        "Mechanical Engineering": [
+          "압축성유체역학",
+          "점성 유체역학",
+          "고에너지열유체역학",
+          "비행동역학및제어",
+          "운동체역학",
+          "항공기구조역학",
+          "전산구조해석",
+          "항공우주열역학"
+        ],
+        "Control Engineering": [
+          "비행체 제어원리"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--화학교육과",
+      "school": "서울대학교",
+      "name": "화학교육과",
+      "develops": {
+        "Statistics": [
+          "화학연구1",
+          "화학연구2"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--화학부",
+      "school": "서울대학교",
+      "name": "화학부",
+      "develops": {
+        "Chemical Engineering": [
+          "전기화학: 기초와 응용",
+          "재료화학: 설계 및 응용",
+          "기기분석 ",
+          "화학연구실험",
+          "유기화학2",
+          "유기무기실험",
+          "양자화학",
+          "분자설계 및 합성",
+          "분자생화학",
+          "분석화학",
+          "물리화학3",
+          "물리화학2",
+          "물리화학1",
+          "물리유기화학개론",
+          "무기화학 2: 반응과 메커니즘",
+          "무기화학 1: 구조와 결합",
+          "대사생화학",
+          "나노소재화학",
+          "고분자화학개론",
+          "유기재료합성 : 설계 및 응용",
+          "계산화학",
+          "유기화학1"
+        ]
+      }
+    },
+    {
+      "id": "서울대학교--화학생물공학부",
+      "school": "서울대학교",
+      "name": "화학생물공학부",
+      "develops": {
+        "Chemical Engineering": [
+          "화학생물공학의 이해",
+          "화학생물공정실험",
+          "화학생물합성실험",
+          "공정제어 및 설계",
+          "공정 및 제품설계",
+          "화공열역학",
+          "환경화학생물공학"
+        ],
+        "Data Analysis": [
+          "화학생물공학을 위한 인공지능",
+          "화공전산응용"
+        ],
+        "Statistics": [
+          "기기분석",
+          "분리공정",
+          "분석화학"
+        ]
+      }
+    }
+  ],
+  "jobs": [
+    {
+      "id": "1002127-ai-ax",
+      "role": "AI (AX)",
+      "company": "LG CNS",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002127",
+      "requires": [
+        "Machine Learning",
+        "Deep Learning",
+        "LLM",
+        "Prompt Engineering",
+        "RAG",
+        "LangChain",
+        "LangGraph"
+      ],
+      "prefers": [
+        "Git",
+        "Docker",
+        "Kubernetes"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1002127-robotics-rx",
+      "role": "Robotics (RX)",
+      "company": "LG CNS",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002127",
+      "requires": [
+        "AMR",
+        "Robotics",
+        "Autonomous Driving",
+        "Machine Learning",
+        "Simulation",
+        "Digital Twin",
+        "Java",
+        "Spring",
+        "React",
+        "Vue.js"
+      ],
+      "prefers": [
+        "Computer Vision"
+      ],
+      "soft": [
+        "Initiative",
+        "Growth Mindset"
+      ]
+    },
+    {
+      "id": "1002127-consulting",
+      "role": "Consulting",
+      "company": "LG CNS",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002127",
+      "requires": [
+        "Cloud",
+        "Manufacturing",
+        "Data Analysis",
+        "Optimization"
+      ],
+      "prefers": [],
+      "soft": [
+        "Communication",
+        "Problem Solving"
+      ]
+    },
+    {
+      "id": "1002127-dx-engineer",
+      "role": "DX Engineer",
+      "company": "LG CNS",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002127",
+      "requires": [
+        "Java",
+        "Python",
+        "Spring Boot",
+        "SQL",
+        "React",
+        "Vue.js",
+        "TypeScript"
+      ],
+      "prefers": [
+        "LLM"
+      ],
+      "soft": [
+        "Problem Solving",
+        "Collaboration"
+      ]
+    },
+    {
+      "id": "1002127-cloud-application-modernization",
+      "role": "Cloud Application Modernization",
+      "company": "LG CNS",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002127",
+      "requires": [
+        "Java",
+        "Python",
+        "JavaScript",
+        "AWS",
+        "Azure",
+        "GCP",
+        "Git",
+        "Agile"
+      ],
+      "prefers": [
+        "LLM",
+        "RAG"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1002127-architect",
+      "role": "Architect",
+      "company": "LG CNS",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002127",
+      "requires": [
+        "Network",
+        "Operating Systems",
+        "Cloud"
+      ],
+      "prefers": [
+        "Security"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1002127-erp",
+      "role": "ERP",
+      "company": "LG CNS",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002127",
+      "requires": [
+        "ABAP",
+        "Fiori",
+        "SQL",
+        "Java"
+      ],
+      "prefers": [
+        "LLM"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1002127-smart-factory",
+      "role": "Smart Factory",
+      "company": "LG CNS",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002127",
+      "requires": [
+        "Java",
+        "Python",
+        "C#",
+        "React",
+        "Machine Learning"
+      ],
+      "prefers": [
+        "LLM"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1002127-convergence-engineer",
+      "role": "Convergence Engineer",
+      "company": "LG CNS",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002127",
+      "requires": [
+        "Electrical Engineering",
+        "Mechanical Engineering",
+        "Manufacturing"
+      ],
+      "prefers": [
+        "AutoCAD",
+        "Inventor",
+        "Creo",
+        "SolidWorks",
+        "CATIA",
+        "PLC"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1002098-클라우드-인프라-사업-개발",
+      "role": "클라우드 인프라 사업 개발",
+      "company": "LG CNS",
+      "career_type": "경력",
+      "url": "https://careers.lg.com/apply/detail?id=1002098",
+      "requires": [
+        "Cloud",
+        "Network"
+      ],
+      "prefers": [
+        "Oracle"
+      ],
+      "soft": [
+        "Communication"
+      ]
+    },
+    {
+      "id": "1002046-sap-프로젝트-관리자-pm-im",
+      "role": "SAP 프로젝트 관리자(PM/IM)",
+      "company": "LG CNS",
+      "career_type": "경력",
+      "url": "https://careers.lg.com/apply/detail?id=1002046",
+      "requires": [
+        "Project Management"
+      ],
+      "prefers": [
+        "S/4HANA"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1002046-sap-모듈-컨설턴트-운영",
+      "role": "SAP 모듈 컨설턴트 / 운영",
+      "company": "LG CNS",
+      "career_type": "경력",
+      "url": "https://careers.lg.com/apply/detail?id=1002046",
+      "requires": [
+        "SAP",
+        "S/4HANA"
+      ],
+      "prefers": [
+        "Fiori"
+      ],
+      "soft": [
+        "Initiative"
+      ]
+    },
+    {
+      "id": "1001677-생명보험-업무전문가-및-시스템엔지니어",
+      "role": "생명보험 업무전문가 및 시스템엔지니어",
+      "company": "LG CNS",
+      "career_type": "경력",
+      "url": "https://careers.lg.com/apply/detail?id=1001677",
+      "requires": [
+        "Java",
+        "Oracle",
+        "Spring Boot"
+      ],
+      "prefers": [
+        "DevOps",
+        "CI/CD",
+        "Cloud",
+        "SVN",
+        "Git",
+        "MSA",
+        "React",
+        "Vue.js",
+        "AngularJS"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1001677-손해보험-업무전문가-및-시스템엔지니어",
+      "role": "손해보험 업무전문가 및 시스템엔지니어",
+      "company": "LG CNS",
+      "career_type": "경력",
+      "url": "https://careers.lg.com/apply/detail?id=1001677",
+      "requires": [
+        "Java",
+        "Oracle",
+        "Spring Boot"
+      ],
+      "prefers": [
+        "DevOps",
+        "CI/CD",
+        "Cloud",
+        "SVN",
+        "Git",
+        "MSA",
+        "React",
+        "Vue.js",
+        "AngularJS"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1001677-증권-업무전문가-및-시스템엔지니어",
+      "role": "증권 업무전문가 및 시스템엔지니어",
+      "company": "LG CNS",
+      "career_type": "경력",
+      "url": "https://careers.lg.com/apply/detail?id=1001677",
+      "requires": [
+        "C",
+        "Java"
+      ],
+      "prefers": [],
+      "soft": [
+        "Communication",
+        "Leadership"
+      ]
+    },
+    {
+      "id": "1001427-global-core-banking-business-analyst",
+      "role": "Global Core Banking Business Analyst",
+      "company": "LG CNS",
+      "career_type": "경력",
+      "url": "https://careers.lg.com/apply/detail?id=1001427",
+      "requires": [],
+      "prefers": [
+        "Cloud",
+        "Machine Learning"
+      ],
+      "soft": [
+        "Communication"
+      ]
+    },
+    {
+      "id": "1001371-infrastructure-architect",
+      "role": "Infrastructure Architect",
+      "company": "LG CNS",
+      "career_type": "경력",
+      "url": "https://careers.lg.com/apply/detail?id=1001371",
+      "requires": [
+        "Kubernetes"
+      ],
+      "prefers": [
+        "Cloud",
+        "MSA"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1001371-data-architect",
+      "role": "Data Architect",
+      "company": "LG CNS",
+      "career_type": "경력",
+      "url": "https://careers.lg.com/apply/detail?id=1001371",
+      "requires": [
+        "Data Modeling"
+      ],
+      "prefers": [
+        "Database",
+        "Cloud",
+        "AWS",
+        "Azure",
+        "GCP",
+        "Machine Learning",
+        "Data Analysis"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1001371-cloud-devops-architect",
+      "role": "Cloud & DevOps Architect",
+      "company": "LG CNS",
+      "career_type": "경력",
+      "url": "https://careers.lg.com/apply/detail?id=1001371",
+      "requires": [
+        "Cloud",
+        "Terraform",
+        "Jenkins",
+        "Kubernetes"
+      ],
+      "prefers": [
+        "MSA"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1001361-메신저-서비스-개발-운영",
+      "role": "메신저 서비스 개발/운영",
+      "company": "LG CNS",
+      "career_type": "경력",
+      "url": "https://careers.lg.com/apply/detail?id=1001361",
+      "requires": [
+        "Node.js",
+        "JavaScript"
+      ],
+      "prefers": [],
+      "soft": [
+        "Collaboration",
+        "Communication"
+      ]
+    },
+    {
+      "id": "1000834-ai",
+      "role": "AI",
+      "company": "LG CNS",
+      "career_type": "인턴",
+      "url": "https://careers.lg.com/apply/detail?id=1000834",
+      "requires": [],
+      "prefers": [
+        "Machine Learning",
+        "Deep Learning",
+        "Prompt Engineering"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1000834-cloud-application-modernization",
+      "role": "Cloud Application Modernization",
+      "company": "LG CNS",
+      "career_type": "인턴",
+      "url": "https://careers.lg.com/apply/detail?id=1000834",
+      "requires": [
+        "AWS",
+        "Azure",
+        "GCP",
+        "Agile",
+        "React",
+        "Spring",
+        "DevOps",
+        "Cloud"
+      ],
+      "prefers": [],
+      "soft": [
+        "Communication",
+        "Problem Solving",
+        "Creativity"
+      ]
+    },
+    {
+      "id": "1000834-erp",
+      "role": "ERP",
+      "company": "LG CNS",
+      "career_type": "인턴",
+      "url": "https://careers.lg.com/apply/detail?id=1000834",
+      "requires": [
+        "ERP",
+        "Machine Learning"
+      ],
+      "prefers": [],
+      "soft": [
+        "Communication",
+        "Problem Solving"
+      ]
+    },
+    {
+      "id": "1002146-atl-캠페인-기획",
+      "role": "ATL 캠페인 기획",
+      "company": "HSAD",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002146",
+      "requires": [],
+      "prefers": [
+        "Marketing",
+        "Digital Marketing"
+      ],
+      "soft": [
+        "Creativity"
+      ]
+    },
+    {
+      "id": "1002146-광고제작-ad",
+      "role": "광고제작(AD)",
+      "company": "HSAD",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002146",
+      "requires": [
+        "LLM",
+        "Design"
+      ],
+      "prefers": [],
+      "soft": [
+        "Creativity",
+        "Communication"
+      ]
+    },
+    {
+      "id": "1002146-디지털-기획",
+      "role": "디지털 기획",
+      "company": "HSAD",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002146",
+      "requires": [
+        "Machine Learning"
+      ],
+      "prefers": [
+        "LLM",
+        "SQL"
+      ],
+      "soft": [
+        "Communication"
+      ]
+    },
+    {
+      "id": "1002117-panel-설계",
+      "role": "Panel 설계",
+      "company": "LG디스플레이",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002117",
+      "requires": [],
+      "prefers": [
+        "Statistics",
+        "Optimization",
+        "Python",
+        "VBA",
+        "C++",
+        "SmartSpice",
+        "Cadence Spectre",
+        "SPEOS",
+        "LightTools",
+        "FDTD",
+        "Setfos"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1002117-회로",
+      "role": "회로",
+      "company": "LG디스플레이",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002117",
+      "requires": [
+        "Electrical Engineering",
+        "Algorithm",
+        "C",
+        "C++",
+        "Python",
+        "MATLAB"
+      ],
+      "prefers": [],
+      "soft": []
+    },
+    {
+      "id": "1002117-기구",
+      "role": "기구",
+      "company": "LG디스플레이",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002117",
+      "requires": [],
+      "prefers": [
+        "Mechanical Design",
+        "Simulation",
+        "Python"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1002117-광학",
+      "role": "광학",
+      "company": "LG디스플레이",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002117",
+      "requires": [],
+      "prefers": [
+        "Simulation",
+        "Python"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1002117-경영관리",
+      "role": "경영관리",
+      "company": "LG디스플레이",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002117",
+      "requires": [],
+      "prefers": [
+        "Accounting",
+        "Finance"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1002117-er-노경",
+      "role": "ER(노경)",
+      "company": "LG디스플레이",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002117",
+      "requires": [],
+      "prefers": [
+        "Human Resources",
+        "Management"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1002118-panel-설계",
+      "role": "Panel 설계",
+      "company": "LG디스플레이",
+      "career_type": "산학장학생",
+      "url": "https://careers.lg.com/apply/detail?id=1002118",
+      "requires": [],
+      "prefers": [
+        "Statistics",
+        "Optimization",
+        "Python",
+        "VBA",
+        "C++",
+        "SmartSpice",
+        "Cadence Spectre",
+        "SPEOS",
+        "LightTools",
+        "FDTD",
+        "Setfos"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1002118-회로",
+      "role": "회로",
+      "company": "LG디스플레이",
+      "career_type": "산학장학생",
+      "url": "https://careers.lg.com/apply/detail?id=1002118",
+      "requires": [
+        "Electrical Engineering",
+        "Algorithm",
+        "C",
+        "C++",
+        "Python",
+        "MATLAB"
+      ],
+      "prefers": [],
+      "soft": []
+    },
+    {
+      "id": "1002118-기구",
+      "role": "기구",
+      "company": "LG디스플레이",
+      "career_type": "산학장학생",
+      "url": "https://careers.lg.com/apply/detail?id=1002118",
+      "requires": [
+        "Mechanical Design",
+        "Simulation",
+        "Python"
+      ],
+      "prefers": [],
+      "soft": []
+    },
+    {
+      "id": "1002118-광학",
+      "role": "광학",
+      "company": "LG디스플레이",
+      "career_type": "산학장학생",
+      "url": "https://careers.lg.com/apply/detail?id=1002118",
+      "requires": [],
+      "prefers": [
+        "Simulation",
+        "Python"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1002212-생산-제조-품질",
+      "role": "생산/제조/품질",
+      "company": "LG전자",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002212",
+      "requires": [],
+      "prefers": [
+        "Mechanical Engineering",
+        "Electrical Engineering"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1002183-material-r-d",
+      "role": "Material R&D",
+      "company": "LG전자",
+      "career_type": "경력",
+      "url": "https://careers.lg.com/apply/detail?id=1002183",
+      "requires": [
+        "Materials Engineering",
+        "Chemical Engineering",
+        "Ceramics",
+        "SEM"
+      ],
+      "prefers": [],
+      "soft": [
+        "Collaboration"
+      ]
+    },
+    {
+      "id": "1002160-sw-r-d_양자컴퓨팅-활용-및-원천기술-확보",
+      "role": "SW R&D_양자컴퓨팅 활용 및 원천기술 확보",
+      "company": "LG전자",
+      "career_type": "경력",
+      "url": "https://careers.lg.com/apply/detail?id=1002160",
+      "requires": [
+        "Python",
+        "C++"
+      ],
+      "prefers": [],
+      "soft": []
+    },
+    {
+      "id": "1002176-ai기술개발",
+      "role": "AI기술개발",
+      "company": "LG에너지솔루션",
+      "career_type": "경력",
+      "url": "https://careers.lg.com/apply/detail?id=1002176",
+      "requires": [
+        "Machine Learning",
+        "Deep Learning",
+        "Python",
+        "PyTorch",
+        "TensorFlow"
+      ],
+      "prefers": [],
+      "soft": []
+    },
+    {
+      "id": "1002176-비전ai기술개발",
+      "role": "비전AI기술개발",
+      "company": "LG에너지솔루션",
+      "career_type": "경력",
+      "url": "https://careers.lg.com/apply/detail?id=1002176",
+      "requires": [
+        "PyTorch",
+        "Python",
+        "C++"
+      ],
+      "prefers": [
+        "Computer Vision",
+        "LLM"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1002176-ai-agent-개발",
+      "role": "AI Agent 개발",
+      "company": "LG에너지솔루션",
+      "career_type": "경력",
+      "url": "https://careers.lg.com/apply/detail?id=1002176",
+      "requires": [
+        "LangChain",
+        "RAG",
+        "NLP"
+      ],
+      "prefers": [
+        "LangGraph",
+        "LLM"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1002176-소재개발ai",
+      "role": "소재개발AI",
+      "company": "LG에너지솔루션",
+      "career_type": "경력",
+      "url": "https://careers.lg.com/apply/detail?id=1002176",
+      "requires": [
+        "Machine Learning",
+        "Deep Learning",
+        "Python"
+      ],
+      "prefers": [
+        "Digital Twin"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1002176-physical-ai",
+      "role": "Physical AI",
+      "company": "LG에너지솔루션",
+      "career_type": "경력",
+      "url": "https://careers.lg.com/apply/detail?id=1002176",
+      "requires": [
+        "ROS",
+        "ROS2"
+      ],
+      "prefers": [],
+      "soft": []
+    },
+    {
+      "id": "1002176-data-science",
+      "role": "Data Science",
+      "company": "LG에너지솔루션",
+      "career_type": "경력",
+      "url": "https://careers.lg.com/apply/detail?id=1002176",
+      "requires": [
+        "Machine Learning",
+        "Optimization",
+        "Python",
+        "PyTorch",
+        "TensorFlow"
+      ],
+      "prefers": [],
+      "soft": []
+    },
+    {
+      "id": "1002075-cell개발-각형전지",
+      "role": "Cell개발(각형전지)",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Chemical Engineering",
+        "Mechanical Engineering",
+        "Energy Engineering",
+        "Materials Engineering",
+        "Polymer Engineering",
+        "Electrochemistry"
+      ],
+      "prefers": [
+        "Mechanical Design"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1002075-cell개발-각형전지-_부품",
+      "role": "Cell개발(각형전지)_부품",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [],
+      "prefers": [
+        "Electrochemistry",
+        "Mechanical Design",
+        "Process Engineering"
+      ],
+      "soft": [
+        "Collaboration",
+        "Problem Solving"
+      ]
+    },
+    {
+      "id": "1002075-cell개발-각형전지-_시뮬레이션-모델링",
+      "role": "Cell개발(각형전지)_시뮬레이션/모델링",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Electrochemistry",
+        "Simulation"
+      ],
+      "prefers": [],
+      "soft": [
+        "Communication",
+        "Collaboration"
+      ]
+    },
+    {
+      "id": "1002075-cell개발-자동차",
+      "role": "Cell개발(자동차)",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [],
+      "prefers": [
+        "Materials Engineering",
+        "Electrochemistry",
+        "Process Engineering"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1002075-pack개발-자동차",
+      "role": "Pack개발(자동차)",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Mechanical Engineering"
+      ],
+      "prefers": [
+        "CATIA",
+        "Creo"
+      ],
+      "soft": [
+        "Communication",
+        "Collaboration"
+      ]
+    },
+    {
+      "id": "1002075-pack용접설계",
+      "role": "Pack용접설계",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Materials Engineering",
+        "Mechanical Engineering"
+      ],
+      "prefers": [],
+      "soft": []
+    },
+    {
+      "id": "1002075-영업마케팅",
+      "role": "영업마케팅",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [],
+      "prefers": [
+        "Data Analysis",
+        "Accounting",
+        "Finance"
+      ],
+      "soft": [
+        "Communication",
+        "Collaboration",
+        "Problem Solving"
+      ]
+    },
+    {
+      "id": "1002075-원통형cell개발",
+      "role": "원통형Cell개발",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Electrochemistry",
+        "Simulation"
+      ],
+      "prefers": [
+        "Materials Engineering",
+        "Rheology"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1002075-원통형pack개발",
+      "role": "원통형Pack개발",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Mechanical Design",
+        "CATIA",
+        "Creo"
+      ],
+      "prefers": [],
+      "soft": []
+    },
+    {
+      "id": "1002075-bms-hw개발",
+      "role": "BMS HW개발",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Power Systems",
+        "Electrical Engineering",
+        "Control Engineering"
+      ],
+      "prefers": [],
+      "soft": []
+    },
+    {
+      "id": "1002075-bms-sw개발",
+      "role": "BMS SW개발",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "C",
+        "Electrical Engineering",
+        "Statistics"
+      ],
+      "prefers": [],
+      "soft": [
+        "Responsibility"
+      ]
+    },
+    {
+      "id": "1002075-cell개발-ess",
+      "role": "Cell개발(ESS)",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Electrochemistry",
+        "Materials Engineering",
+        "Chemical Engineering",
+        "Data Analysis"
+      ],
+      "prefers": [],
+      "soft": []
+    },
+    {
+      "id": "1002075-pack개발-ess",
+      "role": "Pack개발(ESS)",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Mechanical Engineering",
+        "Power Systems",
+        "Electrical Engineering",
+        "Data Analysis",
+        "Mechanical Design"
+      ],
+      "prefers": [],
+      "soft": [
+        "Responsibility"
+      ]
+    },
+    {
+      "id": "1002075-system개발",
+      "role": "System개발",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Power Systems"
+      ],
+      "prefers": [
+        "Electrical Engineering"
+      ],
+      "soft": [
+        "Communication"
+      ]
+    },
+    {
+      "id": "1002075-설비관리-cell",
+      "role": "설비관리(Cell)",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Data Analysis",
+        "Mechanical Engineering",
+        "Electrical Engineering",
+        "Process Engineering"
+      ],
+      "prefers": [
+        "Mechanical Design"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1002075-설비관리-전극",
+      "role": "설비관리(전극)",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Mechanical Engineering",
+        "Electrical Engineering",
+        "Control Engineering",
+        "Mechanical Design",
+        "Data Analysis",
+        "PLC"
+      ],
+      "prefers": [
+        "Programming"
+      ],
+      "soft": [
+        "Problem Solving",
+        "Communication",
+        "Collaboration"
+      ]
+    },
+    {
+      "id": "1002075-생산운영-전극",
+      "role": "생산운영(전극)",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Data Analysis",
+        "Problem Solving"
+      ],
+      "prefers": [
+        "Mechanical Design",
+        "Programming"
+      ],
+      "soft": [
+        "Problem Solving",
+        "Communication",
+        "Collaboration"
+      ]
+    },
+    {
+      "id": "1002075-검사기술-전극",
+      "role": "검사기술(전극)",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Electrical Engineering",
+        "Mechanical Engineering",
+        "Optics"
+      ],
+      "prefers": [
+        "Deep Learning"
+      ],
+      "soft": [
+        "Collaboration",
+        "Problem Solving"
+      ]
+    },
+    {
+      "id": "1002075-설비기술-전극",
+      "role": "설비기술(전극)",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [],
+      "prefers": [
+        "Manufacturing",
+        "Mechanical Design",
+        "Electrical Engineering"
+      ],
+      "soft": [
+        "Initiative",
+        "Problem Solving"
+      ]
+    },
+    {
+      "id": "1002075-검사기술-원통형",
+      "role": "검사기술(원통형)",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Machine Learning",
+        "Deep Learning",
+        "Python"
+      ],
+      "prefers": [],
+      "soft": [
+        "Problem Solving",
+        "Communication"
+      ]
+    },
+    {
+      "id": "1002075-공정기술-원통형",
+      "role": "공정기술(원통형)",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [],
+      "prefers": [
+        "minitab",
+        "Python",
+        "R"
+      ],
+      "soft": [
+        "Collaboration",
+        "Communication"
+      ]
+    },
+    {
+      "id": "1002075-설비기술-원통형",
+      "role": "설비기술(원통형)",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Mechanical Design",
+        "SolidWorks",
+        "Electrical Engineering",
+        "Control Engineering"
+      ],
+      "prefers": [],
+      "soft": [
+        "Communication"
+      ]
+    },
+    {
+      "id": "1002075-요소기술-원통형de",
+      "role": "요소기술(원통형DE)",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [],
+      "prefers": [
+        "SEM",
+        "EDX",
+        "XRF"
+      ],
+      "soft": [
+        "Problem Solving",
+        "Analytical Thinking",
+        "Communication"
+      ]
+    },
+    {
+      "id": "1002075-원통형dx",
+      "role": "원통형DX",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "R",
+        "Python"
+      ],
+      "prefers": [],
+      "soft": [
+        "Problem Solving"
+      ]
+    },
+    {
+      "id": "1002075-제품기술-원통형",
+      "role": "제품기술(원통형)",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Data Analysis"
+      ],
+      "prefers": [
+        "minitab"
+      ],
+      "soft": [
+        "Communication",
+        "Collaboration"
+      ]
+    },
+    {
+      "id": "1002075-공정기술-pack",
+      "role": "공정기술(Pack)",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Manufacturing"
+      ],
+      "prefers": [
+        "AutoCAD",
+        "SolidWorks",
+        "CATIA",
+        "Creo",
+        "minitab",
+        "SAP"
+      ],
+      "soft": [
+        "Problem Solving",
+        "Collaboration"
+      ]
+    },
+    {
+      "id": "1002075-설비기술-pack-제어",
+      "role": "설비기술(Pack, 제어)",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Mechanical Engineering",
+        "Electrical Engineering",
+        "AutoCAD",
+        "SolidWorks",
+        "PLC"
+      ],
+      "prefers": [
+        "Data Analysis"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1002075-제조지능화-디지털트윈",
+      "role": "제조지능화(디지털트윈)",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Mechanical Design",
+        "Mechanical Engineering",
+        "Machine Learning",
+        "Deep Learning"
+      ],
+      "prefers": [],
+      "soft": []
+    },
+    {
+      "id": "1002075-제조지능화-로봇",
+      "role": "제조지능화(로봇)",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Python",
+        "Robotics"
+      ],
+      "prefers": [
+        "ROS",
+        "ROS2",
+        "Digital Twin"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1002075-제조지능화-원격",
+      "role": "제조지능화(원격)",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Python",
+        "Database",
+        "Network",
+        "Telecommunications",
+        "Data Analysis"
+      ],
+      "prefers": [],
+      "soft": []
+    },
+    {
+      "id": "1002075-공무-생산인프라-에너지",
+      "role": "공무/생산인프라(에너지)",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Mechanical Engineering",
+        "Electrical Engineering"
+      ],
+      "prefers": [],
+      "soft": []
+    },
+    {
+      "id": "1002075-설비기술-fa",
+      "role": "설비기술(FA)",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Mechanical Engineering",
+        "Electrical Engineering"
+      ],
+      "prefers": [],
+      "soft": []
+    },
+    {
+      "id": "1002075-cell기반기술",
+      "role": "Cell기반기술",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Electrochemistry",
+        "Simulation",
+        "Machine Learning"
+      ],
+      "prefers": [],
+      "soft": []
+    },
+    {
+      "id": "1002075-선행공정기술",
+      "role": "선행공정기술",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Process Engineering"
+      ],
+      "prefers": [
+        "Electrochemistry"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1002075-소재개발ax",
+      "role": "소재개발AX",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Machine Learning",
+        "Data Analysis"
+      ],
+      "prefers": [],
+      "soft": []
+    },
+    {
+      "id": "1002075-소재기술",
+      "role": "소재기술",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Electrochemistry",
+        "Chemical Engineering"
+      ],
+      "prefers": [
+        "Communication"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1002075-양극재기술",
+      "role": "양극재기술",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Materials Engineering",
+        "Chemical Engineering",
+        "Electrochemistry"
+      ],
+      "prefers": [],
+      "soft": []
+    },
+    {
+      "id": "1002075-ai진단솔루션개발",
+      "role": "AI진단솔루션개발",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Python",
+        "Data Analysis"
+      ],
+      "prefers": [
+        "PostgreSQL",
+        "Database",
+        "PyTorch"
+      ],
+      "soft": [
+        "Problem Solving",
+        "Growth Mindset"
+      ]
+    },
+    {
+      "id": "1002075-bms_hw개발",
+      "role": "BMS_HW개발",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [],
+      "prefers": [
+        "Power Systems",
+        "Telecommunications",
+        "OrCAD",
+        "Electrical Engineering"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1002075-bms_sox-알고리즘-설계",
+      "role": "BMS_SOX 알고리즘 설계",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "MATLAB",
+        "Simulink",
+        "Python"
+      ],
+      "prefers": [
+        "C"
+      ],
+      "soft": [
+        "Problem Solving"
+      ]
+    },
+    {
+      "id": "1002075-bms_sw개발",
+      "role": "BMS_SW개발",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "BMS",
+        "Electrical Engineering",
+        "MATLAB",
+        "Simulink"
+      ],
+      "prefers": [],
+      "soft": []
+    },
+    {
+      "id": "1002075-data-engineering",
+      "role": "Data Engineering",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Cloud",
+        "C",
+        "JavaScript",
+        "Python",
+        "Database",
+        "PostgreSQL"
+      ],
+      "prefers": [
+        "Terraform",
+        "AWS",
+        "GCP",
+        "MSA"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1002075-pack선행개발",
+      "role": "Pack선행개발",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Mechanical Engineering"
+      ],
+      "prefers": [
+        "Mechanical Design"
+      ],
+      "soft": [
+        "Problem Solving",
+        "Communication"
+      ]
+    },
+    {
+      "id": "1002075-구조-시뮬레이션",
+      "role": "구조 시뮬레이션",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Simulation"
+      ],
+      "prefers": [
+        "Machine Learning",
+        "Deep Learning"
+      ],
+      "soft": [
+        "Communication"
+      ]
+    },
+    {
+      "id": "1002075-열유동-시뮬레이션-안전성",
+      "role": "열유동 시뮬레이션(안전성)",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Simulation"
+      ],
+      "prefers": [
+        "Machine Learning",
+        "Deep Learning"
+      ],
+      "soft": [
+        "Communication"
+      ]
+    },
+    {
+      "id": "1002075-열유동-시뮬레이션-전지",
+      "role": "열유동 시뮬레이션(전지)",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Simulation"
+      ],
+      "prefers": [
+        "Machine Learning",
+        "Deep Learning"
+      ],
+      "soft": [
+        "Communication"
+      ]
+    },
+    {
+      "id": "1002075-진단기술개발",
+      "role": "진단기술개발",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Data Analysis",
+        "MATLAB",
+        "Simulink"
+      ],
+      "prefers": [
+        "Materials Engineering",
+        "Rheology"
+      ],
+      "soft": [
+        "Communication"
+      ]
+    },
+    {
+      "id": "1002075-전장부품설계",
+      "role": "전장부품설계",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Mechanical Design",
+        "Mechanical Engineering",
+        "Electrical Engineering",
+        "Materials Engineering"
+      ],
+      "prefers": [],
+      "soft": [
+        "Problem Solving",
+        "Communication"
+      ]
+    },
+    {
+      "id": "1002075-차세대전지-개발-소듐이온전지",
+      "role": "차세대전지 개발(소듐이온전지)",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "Electrochemistry"
+      ],
+      "prefers": [
+        "Chemical Engineering"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1002075-특허-분석-개발-관리",
+      "role": "특허 분석/개발/관리",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002075",
+      "requires": [
+        "BMS",
+        "Mechanical Engineering"
+      ],
+      "prefers": [],
+      "soft": [
+        "Communication",
+        "Analytical Thinking"
+      ]
+    },
+    {
+      "id": "1001957-생산운영",
+      "role": "생산운영",
+      "company": "LG에너지솔루션",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1001957",
+      "requires": [
+        "Process Engineering",
+        "Materials Engineering",
+        "Manufacturing"
+      ],
+      "prefers": [],
+      "soft": []
+    },
+    {
+      "id": "1002193-경력-반도체-기판-제품개발",
+      "role": "[경력] 반도체 기판 제품개발",
+      "company": "LG이노텍",
+      "career_type": "경력",
+      "url": "https://careers.lg.com/apply/detail?id=1002193",
+      "requires": [],
+      "prefers": [
+        "SAP",
+        "Materials Engineering",
+        "JMP",
+        "Python"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1002193-경력-반도체-기판-생산기술",
+      "role": "[경력] 반도체 기판 생산기술",
+      "company": "LG이노텍",
+      "career_type": "경력",
+      "url": "https://careers.lg.com/apply/detail?id=1002193",
+      "requires": [],
+      "prefers": [
+        "JMP",
+        "Python"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1001884-경력-반도체-기판-생산기술",
+      "role": "[경력] 반도체 기판 생산기술",
+      "company": "LG이노텍",
+      "career_type": "경력",
+      "url": "https://careers.lg.com/apply/detail?id=1001884",
+      "requires": [
+        "JMP",
+        "Python"
+      ],
+      "prefers": [],
+      "soft": []
+    },
+    {
+      "id": "1001884-경력-반도체-기판-제품개발",
+      "role": "[경력] 반도체 기판 제품개발",
+      "company": "LG이노텍",
+      "career_type": "경력",
+      "url": "https://careers.lg.com/apply/detail?id=1001884",
+      "requires": [
+        "SAP",
+        "Materials Engineering"
+      ],
+      "prefers": [
+        "Python",
+        "JMP"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1002196-b2b영업",
+      "role": "B2B영업",
+      "company": "LG유플러스",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002196",
+      "requires": [
+        "Machine Learning",
+        "Cloud",
+        "Data Analysis"
+      ],
+      "prefers": [],
+      "soft": [
+        "Communication",
+        "Collaboration"
+      ]
+    },
+    {
+      "id": "1002196-b2b영업-글로벌",
+      "role": "B2B영업(글로벌)",
+      "company": "LG유플러스",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002196",
+      "requires": [
+        "Machine Learning",
+        "Cloud",
+        "Data Analysis"
+      ],
+      "prefers": [],
+      "soft": [
+        "Communication"
+      ]
+    },
+    {
+      "id": "1002196-aidc-엔지니어-전기",
+      "role": "AIDC 엔지니어(전기)",
+      "company": "LG유플러스",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002196",
+      "requires": [
+        "Power Systems"
+      ],
+      "prefers": [
+        "Electrical Engineering"
+      ],
+      "soft": [
+        "Problem Solving",
+        "Communication"
+      ]
+    },
+    {
+      "id": "1002196-aidc엔지니어-기계",
+      "role": "AIDC엔지니어(기계)",
+      "company": "LG유플러스",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002196",
+      "requires": [
+        "Mechanical Engineering",
+        "AutoCAD"
+      ],
+      "prefers": [],
+      "soft": [
+        "Problem Solving",
+        "Communication"
+      ]
+    },
+    {
+      "id": "1002196-nw기술",
+      "role": "NW기술",
+      "company": "LG유플러스",
+      "career_type": "신입",
+      "url": "https://careers.lg.com/apply/detail?id=1002196",
+      "requires": [
+        "Telecommunications",
+        "Electrical Engineering",
+        "CCNA",
+        "CCNP"
+      ],
+      "prefers": [],
+      "soft": [
+        "Communication"
+      ]
+    },
+    {
+      "id": "1001202-software-architect",
+      "role": "Software Architect",
+      "company": "LG유플러스",
+      "career_type": "경력",
+      "url": "https://careers.lg.com/apply/detail?id=1001202",
+      "requires": [
+        "Kubernetes",
+        "Cloud",
+        "CI/CD",
+        "Python",
+        "TypeScript",
+        "Java"
+      ],
+      "prefers": [],
+      "soft": [
+        "Problem Solving",
+        "Communication"
+      ]
+    },
+    {
+      "id": "1002191-사무지원",
+      "role": "사무지원",
+      "company": "LG유플러스",
+      "career_type": "신입/경력",
+      "url": "https://careers.lg.com/apply/detail?id=1002191",
+      "requires": [
+        "ERP"
+      ],
+      "prefers": [
+        "Accounting"
+      ],
+      "soft": []
+    },
+    {
+      "id": "1002204-ax기획",
+      "role": "AX기획",
+      "company": "D&O",
+      "career_type": "경력",
+      "url": "https://careers.lg.com/apply/detail?id=1002204",
+      "requires": [
+        "Cloud",
+        "DevOps",
+        "Docker",
+        "Kubernetes",
+        "CI/CD"
+      ],
+      "prefers": [],
+      "soft": [
+        "Problem Solving",
+        "Leadership"
+      ]
+    }
+  ]
+}
