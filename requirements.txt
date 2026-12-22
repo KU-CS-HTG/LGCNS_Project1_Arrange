@@ -3,3 +3,6 @@ langchain-core
 langchain-openai
 python-dotenv
 pydantic
+pandas
+beautifulsoup4
+requests
