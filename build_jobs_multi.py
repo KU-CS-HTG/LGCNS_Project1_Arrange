@@ -157,8 +157,21 @@ def build_chain():
 
 def names(ext: dict, preferred: bool | None = None) -> list[str]:
     """역량으로 쓸 이름만. preferred 를 주면 필수/우대 중 한쪽만."""
-    return list(dict.fromkeys(i["name"].strip() for i in ext["items"]
-                              if i["kind"] in KEEP and preferred in (None, i["preferred"])))
+    return list(dict.fromkeys(n for i in ext["items"] if i["kind"] in KEEP and preferred in (None, i["preferred"])
+                              for n in split_name(i["name"])))
+
+
+def split_name(name: str) -> list[str]:
+    """'전기, 전자, 기계 공학' 처럼 쉼표로 묶어 낸 것을 나눈다."""
+    return [x.strip() for x in name.split(",") if x.strip()]
+
+
+def grounded(item: dict, row: dict) -> bool:
+    """근거 구절의 단어가 모두 공고에 있는가. 기호·띄어쓰기·줄 합침 차이는 봐준다."""
+    text = " ".join(["직무명 업무 서술 필수 우대 사항", row["role"], *row["duty_lines"], *row["required_lines"], *row["preferred_lines"]])
+    source = re.sub(r"[\W_]", "", text).lower()
+    words = re.findall(r"\w+", item["evidence"].lower())
+    return bool(words) and all(w in source for w in words)
 
 
 def extract(rows: list[dict]) -> dict[str, dict]:
@@ -187,25 +200,38 @@ def report(rows: list[dict], got: dict[str, dict]) -> None:
     """어휘에 없는 표현을 '몇 개 회사에서 나왔는가' 순으로. 한 회사만 쓰는 표현은 어휘에 넣을 근거가 약하다."""
     jobs, companies, spelling = defaultdict(set), defaultdict(set), defaultdict(Counter)
     mapped: dict[str, list[int]] = defaultdict(list)
+    kinds, doubt, total, odd = defaultdict(Counter), Counter(), 0, []
     for row in rows:
         ext = got.get(row["job_id"])
         if ext is None:
             continue
         known, unknown, dropped = canonicalize_all(names(ext))
         mapped[row["source"]].append(len(set(known)))
+        for item in ext["items"]:
+            if item["kind"] in KEEP:
+                ok = grounded(item, row)
+                total += 1
+                if not ok:
+                    odd.append(f"{item['name']} ← {item['evidence']!r}")
+                for n in split_name(item["name"]):
+                    k = re.sub(r"\s+", "", n).lower()
+                    kinds[k][item["kind"]] += 1
+                    doubt[k] += not ok
         # vocab 의 문장 거르기 규칙은 '품질관리', '생산관리' 도 버린다. 짧은 것은 후보로 되살려 사람이 판단한다
-        for term in unknown + [t for t in dropped if 0 < len(t) <= 15]:
+        for term in unknown + [t for t in dropped if 0 < len(t) <= 25]:
             k = re.sub(r"\s+", "", term).lower()
             jobs[k].add(row["job_id"]); companies[k].add(row["company"]); spelling[k][term.strip()] += 1
     ranked = sorted(jobs, key=lambda k: (-len(companies[k]), -len(jobs[k]), k))
     with CANDIDATES.open("w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
-        w.writerow(["표현", "회사수", "직무수", "회사예시"])
+        w.writerow(["표현", "종류", "회사수", "직무수", "근거없음", "회사예시"])
         for k in ranked:
-            w.writerow([spelling[k].most_common(1)[0][0], len(companies[k]), len(jobs[k]), " / ".join(sorted(companies[k])[:4])])
+            w.writerow([spelling[k].most_common(1)[0][0], kinds[k].most_common(1)[0][0], len(companies[k]), len(jobs[k]), doubt[k],
+                        " / ".join(sorted(companies[k])[:4])])
     for source, ns in mapped.items():
         print(f"{source}: 직무 {len(ns)}개 중 지금 어휘로 역량 2개 이상 잡히는 직무 {sum(n >= 2 for n in ns)}개, 0개인 직무 {sum(n == 0 for n in ns)}개")
     print(f"어휘에 없는 표현 {len(ranked)}종 (2개 회사 이상 {sum(len(companies[k]) >= 2 for k in ranked)}종) → {CANDIDATES.relative_to(ROOT)}")
+    print(f"공고에 없는 근거: {len(odd)}/{total}개" + "".join(f"\n  ※ {x}" for x in odd[:12]))
     print("상위 표현 (회사수/직무수):")
     print(", ".join(f"{spelling[k].most_common(1)[0][0]}({len(companies[k])}/{len(jobs[k])})" for k in ranked[:120]))
 
@@ -224,12 +250,11 @@ def main(sample: bool) -> None:
             if ext := got.get(row["job_id"]):
                 print(f"\n■ {row['company']} | {row['role']} | {row['career_type']}")
                 print(f"  [공고] {' / '.join(row['duty_lines'])[:140]}")
-                source = re.sub(r"\s+", "", row["role"] + "".join(row["duty_lines"] + row["required_lines"] + row["preferred_lines"]))
                 for kind in KEEP:
                     print(f"  {kind}: " + ", ".join(i["name"] + ("(우대)" if i["preferred"] else "") for i in ext["items"] if i["kind"] == kind))
                 print("  버림: " + ", ".join(f"{i['name']}[{i['kind']}]" for i in ext["items"] if i["kind"] not in KEEP))
-                if odd := [i["name"] for i in ext["items"] if re.sub(r"\s+", "", i["evidence"]) not in source]:
-                    print("  ※ 근거 구절이 원문과 다름: " + ", ".join(odd))
+                if odd := [f"{i['name']} ← {i['evidence']!r}" for i in ext["items"] if not grounded(i, row)]:
+                    print("  ※ 공고에 없는 근거: " + ", ".join(odd))
                 print(f"  → 지금 어휘로 잡힌 역량: {canonicalize_all(names(ext))[0]}")
     else:
         report(rows, got)
