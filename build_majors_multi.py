@@ -1,4 +1,6 @@
-"""표준 학과별 공통 과목 → LLM 역량 추출 → data_multi/graph_multi_all.json
+"""표준 학과별 공통 과목 → 역량 추출, 고용24·LG 직무와 합쳐 → data_multi/work24/graph_multi_all.json
+
+앞 단계: python build_jobs_multi.py
 
 실행 (.env 에 OPENAI_API_KEY 필요, 과목 12개당 LLM 1회):
     python build_majors_multi.py sample     # 5개 학과만 시범 (먼저 눈으로 확인)
@@ -6,8 +8,9 @@
 
 추출·검증은 원본 build_graph_majors.py 의 함수를 그대로 쓴다. 다만 과목을 CHUNK 개씩 나눠 묻고 합친다.
   한 번에 다 주면 역량이 빠졌다 (컴퓨터공학 28과목에서 네트워크·머신러닝·프로그래밍·보안 누락, 2026-12-22 시범). 원출력은 data_multi/majors_raw.json 에
-저장해, 다시 실행해도 이미 받은 학과는 부르지 않는다. 직무와 IS_A 는 원본 data/graph.json 에서 가져온다.
-결과로 앱을 돌리려면 GRAPH_PATH=data_multi/graph_multi_all.json
+저장해, 다시 실행해도 이미 받은 학과는 부르지 않는다. 확장 어휘(vocab_ext)의 새 역량은 과목명 규칙으로 더한다 (LLM 없음).
+고용24 공고가 들어간 그래프라 공개 저장소에 올리지 않는 폴더(data_multi/work24)에 둔다.
+결과로 앱을 돌리려면 GRAPH_PATH=data_multi/work24/graph_multi_all.json
 """
 from __future__ import annotations
 
@@ -18,15 +21,39 @@ from pathlib import Path
 import pandas as pd
 
 import build_graph_majors as bgm
-from vocab import PARENT
+import build_jobs_multi as bjm
+import graph_store
+from vocab_ext import PARENT_EXT, subject_skills
 
 ROOT = Path(__file__).resolve().parent
 MULTI = ROOT / "data_multi"
 SUBJECTS = MULTI / "curriculum" / "common_by_major.csv"
 RAW = MULTI / "majors_raw.json"
-OUTPUT = MULTI / "graph_multi_all.json"
+OUTPUT = bjm.OUT / "graph_multi_all.json"
 CHUNK = 12
+SHOW = ["통계학과", "컴퓨터공학과", "산업공학과", "식품공학과", "약학과", "법학과", "간호학과", "소방방재학과", "시각디자인학과", "국어국문학과"]
 SAMPLE = ["컴퓨터공학", "통계학", "경영학", "간호학", "국어국문학"]
+
+
+def report(graph: dict) -> None:
+    """새 그래프에서 전공마다 어떤 신입 직무가 나오는지 — 숫자보다 이 목록을 눈으로 봐야 한다."""
+    graph_store.GRAPH = OUTPUT
+    graph_store._load.cache_clear()
+    graph_store._idf.cache_clear()
+    used = {s for m in graph["majors"] for s in m["develops"]}
+    need = {s for j in graph["jobs"] for s in j["requires"] + j["prefers"]}
+    entry = [j for j in graph["jobs"] if "신입" in j["career_type"]]
+    print(f"전공 {len(graph['majors'])}개 / 직무 {len(graph['jobs'])}개 (고용24 {sum(j['source'] != 'LG' for j in graph['jobs'])}개, "
+          f"신입 가능 {len(entry)}개, 회사 {len({j['company'] for j in graph['jobs']})}곳)")
+    print(f"전공과 직무 양쪽에 있는 역량 {len(used & need)}개, 직무에만 있는 역량 {len(need - used)}개")
+    linked = {m["name"]: graph_store.find_jobs_by_skills(list(m["develops"]), limit=3, career_type="신입") for m in graph["majors"]}
+    empty = [n for n, js in linked.items() if not js]
+    print(f"신입 직무가 하나도 안 이어지는 전공 {len(empty)}개: {', '.join(empty)}\n")
+    for name in SHOW:
+        develops = next((list(m["develops"]) for m in graph["majors"] if m["name"] == name), [])
+        print(f"■ {name} {develops}")
+        for j in linked.get(name, []):
+            print(f"    {j['score']:.2f} {j['company']} | {j['role'][:35]} | {j['have'] + list(j['family'])}")
 
 
 def main(sample: bool = False) -> None:
@@ -48,13 +75,15 @@ def main(sample: bool = False) -> None:
                     cache[key] = result
                     RAW.write_text(json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8")
             raw += cache.get(key, [])
-        skills = bgm.filter_skills(raw, subjects)                # 같은 역량의 근거 과목은 여기서 합쳐진다
-        print(f"  {name} (과목 {len(subjects)}) → {[s['skill'] for s in skills]}")
+        skills = {s["skill"]: s["via"] for s in bgm.filter_skills(raw, subjects)}   # 같은 역량의 근거 과목은 여기서 합쳐진다
+        for s, via in subject_skills(subjects).items():
+            skills[s] = list(dict.fromkeys(skills.get(s, []) + via))
+        print(f"  {name} (과목 {len(subjects)}) → {list(skills)}")
         if skills:
             total = int(g["전체대학"].iloc[0])
             majors.append({
                 "id": f"공통--{name}", "school": f"{total}개 대학 공통", "name": name,
-                "develops": {s["skill"]: s["via"] for s in skills},
+                "develops": skills,
                 "subject_schools": dict(zip(g["과목명"], map(int, g["대학수"]))),
             })
     if sample:
@@ -62,13 +91,13 @@ def main(sample: bool = False) -> None:
         return
     if not majors:
         raise SystemExit("추출된 학과가 없습니다. API 키와 연결을 확인하세요.")
-    graph = json.loads((ROOT / "data" / "graph.json").read_text(encoding="utf-8"))
-    graph["majors"], graph["is_a"] = majors, dict(PARENT)
+    graph = {"skills": [], "is_a": dict(PARENT_EXT), "majors": majors, "jobs": bjm.graph_jobs()}
     used = {s for m in majors for s in m["develops"]}
     jobs = {s for j in graph["jobs"] for s in j["requires"] + j["prefers"]}
-    graph["skills"] = sorted(used | jobs | set(PARENT.values()))
+    graph["skills"] = sorted(used | jobs | set(PARENT_EXT.values()))
     OUTPUT.write_text(json.dumps(graph, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"\n전공 {len(majors)}개 → {OUTPUT}  (역량이 없는 학과 {table['표준학과'].nunique() - len(majors)}개는 제외)")
+    print(f"\n저장: {OUTPUT.relative_to(ROOT)}  (역량이 없는 학과 {table['표준학과'].nunique() - len(majors)}개는 제외)")
+    report(graph)
 
 
 if __name__ == "__main__":

@@ -21,7 +21,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from vocab import canonicalize_all
+from vocab import canonicalize_all, canonicalize_soft
 from vocab_ext import NEW, canonicalize_ext, is_lg
 from work24_careers import OUT, ROOT
 
@@ -175,9 +175,37 @@ def grounded(item: dict, row: dict) -> bool:
     return bool(words) and all(w in source for w in words)
 
 
-def skills_of(ext: dict) -> list[str]:
+def supported(item: dict, row: dict) -> list[str]:
+    """이름의 단어가 공고에 있거나 근거 구절이 공고에 있는 것만. LLM 은 가끔 '…지식이 필요할 수 있습니다' 라고 추측한다."""
+    ok = grounded(item, row)
+    return [n for n in split_name(item["name"]) if ok or grounded({"evidence": n}, row)]
+
+
+def skills_of(ext: dict, row: dict, preferred: bool | None = None) -> list[str]:
     """확장 어휘로 본 이 직무의 역량."""
-    return list(dict.fromkeys(s for n in names(ext) for s in canonicalize_ext(n)))
+    return list(dict.fromkeys(s for i in ext["items"] if i["kind"] in KEEP and preferred in (None, i["preferred"])
+                              for n in supported(i, row) for s in canonicalize_ext(n)))
+
+
+def graph_jobs() -> list[dict]:
+    """추출 결과 → 그래프의 직무 노드. 원본 build_graph_jobs.py 와 같은 기준(역량 2개 이상)."""
+    if not EXTRACTED.exists():
+        raise SystemExit("직무 추출 결과가 없습니다. python build_jobs_multi.py 를 먼저 실행하세요.")
+    cache = json.loads(EXTRACTED.read_text(encoding="utf-8"))
+    jobs = []
+    for r in load_work24() + load_lg():
+        ext = cache.get(cache_key(r))
+        if ext is None:
+            continue
+        requires = skills_of(ext, r, preferred=False)
+        prefers = [s for s in skills_of(ext, r, preferred=True) if s not in requires]
+        if len(requires) + len(prefers) < 2:
+            continue
+        soft = [canonicalize_soft(n) for i in ext["items"] if i["kind"] == "태도" for n in split_name(i["name"])]
+        jobs.append({"id": r["job_id"], "role": r["role"], "company": r["company"], "career_type": r["career_type"],
+                     "url": r["source_url"], "requires": requires, "prefers": prefers,
+                     "soft": list(dict.fromkeys(s for s in soft if s)), "source": r["source"]})
+    return jobs
 
 
 def coverage(rows: list[dict], got: dict[str, dict]) -> None:
@@ -188,18 +216,20 @@ def coverage(rows: list[dict], got: dict[str, dict]) -> None:
                         ("고용24 중 신입 가능", lambda r: r["source"] != "LG" and "신입" in r["career_type"])):
         sel = [(r, e) for r, e in done if pick(r)]
         old = sum(len(canonicalize_all(names(e))[0]) >= 2 for _, e in sel)
-        new = sum(len(skills_of(e)) >= 2 for _, e in sel)
+        new = sum(len(skills_of(e, r)) >= 2 for r, e in sel)
         print(f"  {label}: {len(sel)}개 중 {old} → {new}개")
     jobs, firms = Counter(), defaultdict(set)
     for r, e in done:
-        for s in skills_of(e):
+        for s in skills_of(e, r):
             jobs[s] += 1
             firms[s].add("LG" if is_lg(r["company"]) else r["company"])
+    items = [(i, r) for r, e in done for i in e["items"] if i["kind"] in KEEP]
+    print(f"  공고에서 확인되지 않아 버린 항목: {sum(not supported(i, r) for i, r in items)}/{len(items)}개")
     print("새 역량 (직무 수/회사 수, LG 는 1곳): " + ", ".join(f"{s}({jobs[s]}/{len(firms[s])})" for s, *_ in NEW))
-    few = [(r, e) for r, e in done if r["source"] != "LG" and len(skills_of(e)) < 2]
+    few = [(r, e) for r, e in done if r["source"] != "LG" and len(skills_of(e, r)) < 2]
     print(f"고용24에서 아직 2개 미만인 직무 {len(few)}개 중 앞 25개:")
     for r, e in few[:25]:
-        print(f"  {r['company']} | {r['role'][:30]} | {', '.join(names(e))[:70]} → {skills_of(e)}")
+        print(f"  {r['company']} | {r['role'][:30]} | {', '.join(names(e))[:70]} → {skills_of(e, r)}")
 
 
 def extract(rows: list[dict]) -> dict[str, dict]:
@@ -283,7 +313,7 @@ def main(sample: bool) -> None:
                 print("  버림: " + ", ".join(f"{i['name']}[{i['kind']}]" for i in ext["items"] if i["kind"] not in KEEP))
                 if odd := [f"{i['name']} ← {i['evidence']!r}" for i in ext["items"] if not grounded(i, row)]:
                     print("  ※ 공고에 없는 근거: " + ", ".join(odd))
-                print(f"  → 원본 어휘: {canonicalize_all(names(ext))[0]} / 확장 어휘: {skills_of(ext)}")
+                print(f"  → 원본 어휘: {canonicalize_all(names(ext))[0]} / 확장 어휘: {skills_of(ext, row)}")
     else:
         report(rows, got)
         coverage(rows, got)

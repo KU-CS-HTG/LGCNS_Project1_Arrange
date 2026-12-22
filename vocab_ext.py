@@ -22,20 +22,20 @@ NEW: list[tuple[str, str, str, str | None]] = [
     ("Production Management", r"생산 ?(및 )?(관리|운영|계획|실적|업무|시스템|성|데이터|관련)|생산$|제조.*운영|제조 및 공정", r"생산(관리|운영|계획|시스템|경영)|제조(관리|시스템)", "Industrial Engineering"),
     ("Industrial Engineering", r"산업공학|\bPI\(|프로세스 개선|5S|이산사건", r"산업공학|작업(관리|측정)|인간공학|경영과학|공정관리", None),
     ("Supply Chain Management", r"구매|물류(?!.*(설비|장비))|재고|조달|공급망|\bSCM\b|입·?출고|입고|(?<!부)자재|(?<!인재 )소싱|협력사", r"물류|공급망|공급사슬|구매|재고|SCM", None),
-    ("International Trade", r"통관|무역|관세|수출입|Tariff", r"무역|관세|통관|국제(상무|통상|거래)|수출입", None),
-    ("Occupational Safety", r"안전 ?(관리|공학|CM)|산업안전|안전 관련|\bEHS\b|방재|소방|산업재해|보건 ?관리|산업보건", r"산업안전|안전공학|(?<!아동)(?<!유아)안전관리|소방|방재|방화|산업(보건|위생)|위험물|화재", None),
-    ("Facility Maintenance", r"설비.*(관리|유지|운전|운영|보전|메인|보존|점검)|시설.*(관리|운영)|유틸리티|예방보전|유지보수|정비|장비.*(유지|점검|관리)|부품 교체", r"설비|보전|플랜트|유지관리", "Mechanical Engineering"),
+    ("International Trade", r"통관|무역|관세|수출입|Tariff", r"무역|관세|통관(?!제)|국제(상무|통상|거래)|수출입", None),
+    ("Occupational Safety", r"안전 ?(관리|공학|CM)|산업안전|안전 관련|\bEHS\b|방재|소방|산업재해|보건 ?관리|산업보건", r"산업안전|안전공학|(?<!아동)(?<!유아)안전관리|소방|방재(?!정)|방화|산업(보건|위생)|위험물|화재", None),
+    ("Facility Maintenance", r"설비.*(관리|유지|운전|운영|보전|메인|보존|점검)|시설.*(관리|운영)|유틸리티|예방보전|정비|장비.*(유지|점검|관리)|부품 교체", r"설비|보전(?!생물)|플랜트|유지관리", "Mechanical Engineering"),
     ("HVAC", r"공조|냉동|공기조화|냉각구조|열유동", r"공기조화|공조|냉동|열전달|건축(설비|환경)", "Mechanical Engineering"),
-    ("Construction", r"건축(?!.*아키)|시공|(구조|기계|전기|공정)CM|증축", r"건축|시공|토목|건설|철근콘크리트", None),
-    ("Law", r"법무|법률|법규|법령|컴플라이언스|공정거래|하도급|노동법|특허|법적|계약서|인허가", r"(민|상|형|헌|노동|행정|소송|세|국제|경제|회사|지식재산|저작권|특허)법|법학|법률|법규|법령", None),
-    ("Pharmaceutical Science", r"약학|의약품|제약|제제|신약|임상|약국", r"약물|약리|약학|제약|약제|의약|임상약", None),
-    ("Life Science", r"생명과학|바이오|생물|실험동물|대사체|비임상", r"생물학|생화학|생명과학|분자생물|세포|미생물|유전", None),
-    ("Food Science", r"식품|영양사|조리|식당|식음", r"식품|영양|조리|급식", None),
-    ("Economics", r"경제(?!성)", r"경제", None),
+    ("Construction", r"건축(?!.*아키)|시공|(구조|기계|전기|공정)CM|증축", r"건축|(?<!도)시공|토목|건설|철근콘크리트", None),
+    ("Law", r"법무|법률|법규|법령|컴플라이언스|공정거래|하도급|노동법|특허|법적|계약서|인허가", r"^(?!.*(의료|보건|식품|수산|동물|수의|약사|건축|소방|원자력|관광|장애|이민)).*((민|상|형|헌|노동|행정|소송|세|국제|경제|회사|지식재산|저작권|특허)법|법학|법률|법규|법령)", None),
+    ("Pharmaceutical Science", r"약학|의약품|제약|제제|신약|임상|약국", r"약물|약리|약학|제약|(?<!소화)약제|의약|임상약", None),
+    ("Life Science", r"생명과학|바이오|생물|실험동물|대사체|비임상", r"(?<!고)생물학|생화학|생명과학|분자생물|세포|미생물|유전", None),
+    ("Food Science", r"식품|영양사|조리|식당|식음", r"^(?!.*(동물|어류)).*(식품|영양|조리|급식)", None),
+    ("Economics", r"경제(?!성)", r"경제(?!성)", None),
     ("Business Strategy", r"(사업|경영|기업).*(전략|기획|발굴|개발|기회|모델|환경 분석)|(?<!이행 )(?<!보안 )전략 수립|경영 ?관리|경영지원|신사업|KPI|경영진단|AX 전략|DT 전략", r"경영전략|전략경영|창업|사업계획|벤처|경영정책", "Management"),
     ("Real Estate", r"부동산", r"부동산", None),
     ("Hospitality", r"객실|호텔|예약|카지노|관광|퇴실|레포츠", r"관광|호텔|호스피탈리티|항공(객실|서비스)|외식|카지노|서비스실무", None),
-    ("Media Content", r"콘텐츠|홍보|광고|미디어|영상(?! 장비)|Premiere|스토리텔링", r"콘텐츠|광고|홍보|PR|미디어|영상|방송|스토리텔링", None),
+    ("Media Content", r"콘텐츠|홍보|광고|미디어|영상(?! 장비)|Premiere|스토리텔링", r"콘텐츠|광고|홍보|PR|(?<!멀티)미디어(?! 독일)|(?<!공명)(?<!초음파)(?<!조영)(?<!방사선)(?<!보건)영상(?!학|의학|진단|정보|처리)|(?<!기내)방송|스토리텔링", None),
     ("UI/UX Design", r"UI/UX|Figma|디자인 시스템|웹 디자인", r"UX|UI|사용자|인터페이스|인터랙션|웹디자인", "Design"),
     ("Graphic Design", r"그래픽|시각 디자인|일러스트|포토샵|Photoshop|Illustrator|(브랜드|패키지|전집|홍보물) ?디자인", r"그래픽|시각디자인|타이포|편집디자인|일러스트|패키지|브랜드디자인", "Design"),
     ("Fashion", r"패션|의류|VMD", r"패션|의류|의복|텍스타일|복식", None),
@@ -84,6 +84,17 @@ def canonicalize_ext(term: str) -> list[str]:
     hits = list(dict.fromkeys(s for s, p in RULES if p.search(term)))
     uppers = {PARENT_EXT.get(s) for s in hits}
     return [s for s in hits if s not in uppers]
+
+
+# 원본 어휘의 역량인데 LLM 이 과목에서 자주 놓치는 것 (통계학과 '통계프로그래밍' → Programming)
+SUBJECT_EXTRA: list[tuple[str, str]] = [("Programming", r"프로그래밍")]
+
+
+def subject_skills(subjects: list[str]) -> dict[str, list[str]]:
+    """과목명 → {역량: 근거 과목}. 새 역량은 과목명에 그대로 드러나므로 LLM 없이 규칙으로 정한다."""
+    rules = [(s, p) for s, _, p, _ in NEW] + SUBJECT_EXTRA
+    found = {s: [x for x in subjects if re.search(p, x)] for s, p in rules}
+    return {s: via for s, via in found.items() if via}
 
 
 def is_lg(company: str) -> bool:
