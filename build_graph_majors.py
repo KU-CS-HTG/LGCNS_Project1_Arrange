@@ -41,8 +41,6 @@ GRAPH = DATA / "graph.json"
 # 대상 대학 — 월요일에 3개로 확정 (설계서 0절)
 TARGET_SCHOOLS: list[str] = []           # 빈 리스트면 전체. 확정되면 여기에 3개 적는다
 
-USE_COMMON = True                        # 통계학과를 전국 대학 공통 노드로 교체 (원본 재현 때는 False)
-
 MAX_SUBJECTS = 80                        # 한 전공에서 LLM에 보여줄 과목 수 상한 (토큰 방어)
 
 # 전공 쪽에서는 쓰지 않는 역량. CANON 에는 남겨 둔다 (직무 쪽은 계속 쓴다).
@@ -272,9 +270,6 @@ def build(sample: int = 0) -> None:
         })
 
     graph = json.loads(GRAPH.read_text(encoding="utf-8")) if GRAPH.exists() else {"jobs": []}
-    if USE_COMMON:
-        from build_graph_common import apply   # 통계학과는 전국 대학 공통 노드로 교체
-        majors = apply(majors)
     graph["majors"] = majors
     graph["is_a"] = dict(PARENT)          # IS_A 엣지 — build_graph_jobs.py 와 같은 출처(vocab.PARENT)
     major_skills = {s for m in majors for s in m["develops"]}

@@ -1,4 +1,4 @@
-"""대학별 통계학 교육과정 수집 → data/curriculum/raw/{대학}_{수집일}.csv
+"""대학별 통계학 교육과정 수집 → data_multi/curriculum/raw/{대학}_{수집일}.csv
 
 실행:  python collect_curriculum.py            (5개 대학 전부)
        python collect_curriculum.py 연세대       (지정한 대학만)
@@ -18,7 +18,7 @@ from pathlib import Path
 import requests
 from bs4 import BeautifulSoup
 
-OUT = Path(__file__).resolve().parent / "data" / "curriculum" / "raw"
+OUT = Path(__file__).resolve().parent / "data_multi" / "curriculum" / "raw"
 HEADERS = {"User-Agent": "curriculum-research/0.1"}
 COLUMNS = ["학교명", "캠퍼스", "전공명", "과목명", "학수번호", "이수구분", "학년도", "수집일", "출처URL"]
 

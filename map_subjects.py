@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pandas as pd
 
-BASE = Path(__file__).resolve().parent / "data" / "curriculum"
+BASE = Path(__file__).resolve().parent / "data_multi" / "curriculum"
 
 # 역량을 가리키지 않는 과목
 EXCLUDE = r"인턴|현장실습|연구학점|세미나|캡스톤|capstone|프로젝트|특강|상담|진로|취업|취[·.]?창업|창업|졸업|채플|멘토링|글쓰기|책읽기|컨설팅|논문|교과교육|교재|수학교육|논술|부트캠프|실무중심|종합설계"

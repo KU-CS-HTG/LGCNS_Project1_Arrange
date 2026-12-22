@@ -4,10 +4,10 @@
        python build_curriculum.py 0.7
        python build_curriculum.py 0.5 raw   # 직접 모은 자료로 (대조용)
 
-입력:  data/curriculum/moe/*.csv        교육부 자료 (extract_moe.py)
-       data/curriculum/raw/*.csv        직접 모은 자료
-       data/curriculum/subject_map.csv  원과목명 → 표준과목 (사람이 검토·수정한다. 표준과목이 비면 제외)
-출력:  data/curriculum/common_stat.csv (raw 는 common_stat_manual.csv)
+입력:  data_multi/curriculum/moe/*.csv        교육부 자료 (extract_moe.py)
+       data_multi/curriculum/raw/*.csv        직접 모은 자료
+       data_multi/curriculum/subject_map.csv  원과목명 → 표준과목 (사람이 검토·수정한다. 표준과목이 비면 제외)
+출력:  data_multi/curriculum/common_stat.csv (raw 는 common_stat_manual.csv)
 
 개설 비율 = 그 표준 과목을 여는 대학 수 / 통계학과 자료가 있는 대학 수.
 같은 대학의 '수리통계학 1·2' 는 한 번만 센다.
@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pandas as pd
 
-BASE = Path(__file__).resolve().parent / "data" / "curriculum"
+BASE = Path(__file__).resolve().parent / "data_multi" / "curriculum"
 
 
 def load(source: str = "moe") -> pd.DataFrame:

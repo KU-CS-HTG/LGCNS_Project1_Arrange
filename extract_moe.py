@@ -13,7 +13,7 @@ from pathlib import Path
 import openpyxl
 import pandas as pd
 
-OUT = Path(__file__).resolve().parent / "data" / "curriculum" / "moe"
+OUT = Path(__file__).resolve().parent / "data_multi" / "curriculum" / "moe"
 
 # 대상: 학부·과명에 '통계'가 있는 대학. 한 대학의 여러 학과·주야는 합친다.
 KEYWORD = "통계"

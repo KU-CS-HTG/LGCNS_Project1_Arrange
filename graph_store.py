@@ -17,11 +17,12 @@ from __future__ import annotations
 from collections import Counter
 import json
 import math
+import os
 from functools import lru_cache
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent / "data"   # 이 파일이 있는 폴더 기준 → 어디서 실행해도 같은 경로
-GRAPH = DATA / "graph.json"
+GRAPH = Path(os.getenv("GRAPH_PATH") or DATA / "graph.json")   # 다른 그래프를 쓰려면 GRAPH_PATH
 
 
 @lru_cache(maxsize=1)
