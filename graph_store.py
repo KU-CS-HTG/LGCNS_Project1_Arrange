@@ -35,6 +35,11 @@ def _load() -> dict:
     return json.loads(GRAPH.read_text(encoding="utf-8"))
 
 
+def graph_meta() -> dict:
+    """그래프가 다루는 직무 범위와 출처. 원본 graph.json 에는 없다 → 빈 dict (화면 문구는 원본 그대로)."""
+    return _load().get("meta", {})
+
+
 def _score(user: set[str], target: set[str]) -> float:
     """겹치는 정도. 집합 코사인.
 
@@ -257,8 +262,9 @@ def _job_score(exact: set[str], family: dict[str, str], user: set[str], need: se
     # 근거 과목이 1개뿐인 역량은 1/3 만 센다. 분모를 1 밑으로 내리지 않아야 과목 하나로 이어진 전공(사학과 → 전략기획)이
     # 정규화로 되살아나지 않는다.
     hit = sum(weights.get(s, 1.0) for s in exact) + FAMILY_WEIGHT * sum(weights.get(p, 1.0) for p in family.values())
+    # 직무 역량이 1개뿐이면 만점이 쉽게 나온다 → 1.5개로 쳐서 누른다 (원본은 아예 뺐지만, 그러면 안전관리·법무처럼 한 분야만 적힌 직무가 사라진다)
     length = max(1.0, math.sqrt(sum(weights.get(s, 1.0) ** 2 for s in user)))
-    return min(1.0, hit / (length * math.sqrt(len(need))))
+    return min(1.0, hit / (length * math.sqrt(max(len(need), 1.5))))
 
 
 TIE_EPS = 0.01   # 이 차이 안이면 기술 점수는 같은 급으로 본다

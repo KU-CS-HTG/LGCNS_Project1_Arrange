@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 from vocab import CANON
 from graph_store import (find_majors_by_skills, find_jobs_by_skills,
                          subjects_for, count_majors, taggable_skills,
-                         find_jobs_by_name, find_majors_for_job, major_strengths)
+                         find_jobs_by_name, find_majors_for_job, major_strengths, graph_meta)
 
 load_dotenv()
 
@@ -320,6 +320,8 @@ def render(r: dict) -> str:
     j = r["job"]
     if j:
         L.append(f"[직무]    {j['company']} {j['role']} ({j['career_type']})")
+        if j["score"] < graph_meta().get("weak_score", 0):
+            L.append(f"{IND}※ 이 전공과 잘 맞는 신입 공고가 아직 부족해요. 아래 직무는 참고만 하세요.")
         L += _job_lines(j, IND)
         # ── [다음 후보]  2·3위 — [직무]와 같은 줄 형식(9/16). 후보가 둘 이상이면 번호를 매기고 문단을 나눈다(9/17).
         #    신입 공고가 적어 1위가 몰리기 쉬운 것도 [다음 후보]를 두는 이유
@@ -345,6 +347,8 @@ def render(r: dict) -> str:
 
 def _source_lines(rk: list[dict]) -> list[str]:
     """카드 끝 출처. 한 줄로 쓰면 110칸이라 웹 <pre> 에서 0열로 꺾인다 — 과목/URL/공고 세 줄."""
+    if sources := graph_meta().get("sources"):
+        return ["", "─" * 10, *(f"출처 · {s}" for s in sources)]
     schools = " · ".join(sorted({x["school"] for x in rk}))
     return ["", "─" * 10,
             f"출처 · 과목: {schools} 교육과정 — 대학알리미",
@@ -528,7 +532,7 @@ def build_explain_prompt(r: dict) -> str:
 def _build_explain_chain():
     llm = ChatOpenAI(model="gpt-4o-mini", temperature=0, seed=SEED, timeout=20, max_retries=2)
     prompt = ChatPromptTemplate.from_messages([
-        ("system", EXPLAIN_SYSTEM),
+        ("system", EXPLAIN_SYSTEM.replace("LG 직무", graph_meta().get("job_scope", "LG 직무"))),
         ("human", "{evidence}"),
     ])
     return prompt | llm

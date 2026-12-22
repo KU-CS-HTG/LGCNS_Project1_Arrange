@@ -188,7 +188,7 @@ def skills_of(ext: dict, row: dict, preferred: bool | None = None) -> list[str]:
 
 
 def graph_jobs() -> list[dict]:
-    """추출 결과 → 그래프의 직무 노드. 원본 build_graph_jobs.py 와 같은 기준(역량 2개 이상)."""
+    """추출 결과 → 그래프의 직무 노드. 원본 build_graph_jobs.py 와 같은 모양. 역량 1개짜리도 넣는다 (점수에서 누른다, graph_store._job_score)."""
     if not EXTRACTED.exists():
         raise SystemExit("직무 추출 결과가 없습니다. python build_jobs_multi.py 를 먼저 실행하세요.")
     cache = json.loads(EXTRACTED.read_text(encoding="utf-8"))
@@ -199,7 +199,7 @@ def graph_jobs() -> list[dict]:
             continue
         requires = skills_of(ext, r, preferred=False)
         prefers = [s for s in skills_of(ext, r, preferred=True) if s not in requires]
-        if len(requires) + len(prefers) < 2:
+        if not requires and not prefers:
             continue
         soft = [canonicalize_soft(n) for i in ext["items"] if i["kind"] == "태도" for n in split_name(i["name"])]
         jobs.append({"id": r["job_id"], "role": r["role"], "company": r["company"], "career_type": r["career_type"],
@@ -209,7 +209,7 @@ def graph_jobs() -> list[dict]:
 
 
 def coverage(rows: list[dict], got: dict[str, dict]) -> None:
-    """원본 어휘와 확장 어휘로 각각 역량 2개 이상 잡히는 직무 수 (2개 미만은 그래프에 넣지 않는다)."""
+    """원본 어휘와 확장 어휘로 각각 역량 2개 이상 잡히는 직무 수 (1개짜리도 그래프에는 들어가지만 연결이 약하다)."""
     print("\n역량이 2개 이상 잡히는 직무 (원본 어휘 → 확장 어휘)")
     done = [(r, got[r["job_id"]]) for r in rows if r["job_id"] in got]
     for label, pick in (("LG", lambda r: r["source"] == "LG"), ("고용24", lambda r: r["source"] != "LG"),
