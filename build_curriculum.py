@@ -1,11 +1,13 @@
 """대학별 교육과정 CSV → 표준 과목별 개설 비율 (통계학 시범)
 
-실행:  python build_curriculum.py           # 기준 0.5
+실행:  python build_curriculum.py           # 기준 0.5, 교육부 자료
        python build_curriculum.py 0.7
+       python build_curriculum.py 0.5 raw   # 직접 모은 자료로 (대조용)
 
-입력:  data/curriculum/raw/*.csv        대학별 원본
+입력:  data/curriculum/moe/*.csv        교육부 자료 (extract_moe.py)
+       data/curriculum/raw/*.csv        직접 모은 자료
        data/curriculum/subject_map.csv  원과목명 → 표준과목 (사람이 검토·수정한다. 표준과목이 비면 제외)
-출력:  data/curriculum/common_stat.csv
+출력:  data/curriculum/common_stat.csv (raw 는 common_stat_manual.csv)
 
 개설 비율 = 그 표준 과목을 여는 대학 수 / 통계학과 자료가 있는 대학 수.
 같은 대학의 '수리통계학 1·2' 는 한 번만 센다.
@@ -21,8 +23,8 @@ import pandas as pd
 BASE = Path(__file__).resolve().parent / "data" / "curriculum"
 
 
-def load() -> pd.DataFrame:
-    courses = pd.concat([pd.read_csv(f) for f in sorted((BASE / "raw").glob("*.csv"))], ignore_index=True)
+def load(source: str = "moe") -> pd.DataFrame:
+    courses = pd.concat([pd.read_csv(f) for f in sorted((BASE / source).glob("*.csv"))], ignore_index=True)
     mapping = pd.read_csv(BASE / "subject_map.csv", keep_default_na=False)
     merged = courses.merge(mapping, how="left", left_on="과목명", right_on="원과목명")
     missing = sorted(merged.loc[merged["원과목명"].isna(), "과목명"].unique())
@@ -41,12 +43,12 @@ def coverage(df: pd.DataFrame, key: str = "표준과목") -> pd.DataFrame:
     return pd.DataFrame(rows).sort_values(["대학수", "표준과목"], ascending=[False, True], ignore_index=True)
 
 
-def main(threshold: float = 0.5) -> None:
-    df = load()
+def main(threshold: float = 0.5, source: str = "moe") -> None:
+    df = load(source)
     total = df["학교명"].nunique()
     table = coverage(df)
     table["공통"] = table["대학수"] >= math.ceil(threshold * total)
-    table.to_csv(BASE / "common_stat.csv", index=False, encoding="utf-8-sig")
+    table.to_csv(BASE / ("common_stat.csv" if source == "moe" else "common_stat_manual.csv"), index=False, encoding="utf-8-sig")
 
     exact = coverage(df, key="과목명")          # 비교용: 이름이 글자까지 같아야 같은 과목으로 볼 때
     print(f"대학 {total}곳, 원본 {len(df)}행, 제외 {(df['표준과목'] == '').sum()}행")
@@ -60,4 +62,4 @@ def main(threshold: float = 0.5) -> None:
 
 
 if __name__ == "__main__":
-    main(float(sys.argv[1]) if len(sys.argv) > 1 else 0.5)
+    main(float(sys.argv[1]) if len(sys.argv) > 1 else 0.5, sys.argv[2] if len(sys.argv) > 2 else "moe")
