@@ -27,7 +27,7 @@ NEW: list[tuple[str, str, str, str | None]] = [
     ("Facility Maintenance", r"설비.*(관리|유지|운전|운영|보전|메인|보존|점검)|시설.*(관리|운영)|유틸리티|예방보전|정비|장비.*(유지|점검|관리)|부품 교체", r"설비|보전(?!생물)|플랜트|유지관리", "Mechanical Engineering"),
     ("HVAC", r"공조|냉동|공기조화|냉각구조|열유동", r"공기조화|공조|냉동|열전달|건축(설비|환경)", "Mechanical Engineering"),
     ("Construction", r"건축(?!.*아키)|시공|(구조|기계|전기|공정)CM|증축", r"건축|(?<!도)시공|토목|건설|철근콘크리트", None),
-    ("Law", r"법무|법률|법규|법령|컴플라이언스|공정거래|하도급|노동법|특허|법적|계약서|인허가", r"^(?!.*(의료|보건|식품|수산|동물|수의|약사|건축|소방|원자력|관광|장애|이민)).*((민|상|형|헌|노동|행정|소송|세|국제|경제|회사|지식재산|저작권|특허)법|법학|법률|법규|법령)", None),
+    ("Law", r"법무|법률|(?<!관련 )법규|법령|컴플라이언스|공정거래|하도급|노동법|특허|법적|계약서|인허가", r"^(?!.*(의료|보건|식품|수산|동물|수의|약사|건축|소방|원자력|관광|장애|이민)).*((민|상|형|헌|노동|행정|소송|세|국제|경제|회사|지식재산|저작권|특허)법|법학|법률|법규|법령)", None),
     ("Pharmaceutical Science", r"약학|의약품|제약|제제|신약|임상|약국", r"약물|약리|약학|제약|(?<!소화)약제|의약|임상약", None),
     ("Life Science", r"생명과학|바이오|생물|실험동물|대사체|비임상", r"(?<!고)생물학|생화학|생명과학|분자생물|세포|미생물|유전", None),
     ("Food Science", r"식품|영양사|조리|식당|식음", r"^(?!.*(동물|어류)).*(식품|영양|조리|급식)", None),
@@ -88,6 +88,18 @@ def canonicalize_ext(term: str) -> list[str]:
 
 # 원본 어휘의 역량인데 LLM 이 과목에서 자주 놓치는 것 (통계학과 '통계프로그래밍' → Programming)
 SUBJECT_EXTRA: list[tuple[str, str]] = [("Programming", r"프로그래밍")]
+
+
+# LLM 이 과목명의 겉모습만 보고 잘못 붙이는 역량 → 근거 과목이 이 규칙에 맞을 때만 인정한다.
+#   간호관리학·안전관리론 → Management 가 되면, 상위 역량이라 재무·전략 직무까지 끌려온다 (간호학과 1위가 전략기획이었다)
+SUBJECT_CHECK: dict[str, str] = {
+    "Management": r"^(?!.*(교육|가정|도서관|동물|도장|급식|질병|환경영향)).*(경영|기업|조직행동|비즈니스)",
+}
+
+
+def valid_via(skill: str, via: list[str]) -> list[str]:
+    rule = SUBJECT_CHECK.get(skill)
+    return [x for x in via if re.search(rule, x)] if rule else via
 
 
 def subject_skills(subjects: list[str]) -> dict[str, list[str]]:

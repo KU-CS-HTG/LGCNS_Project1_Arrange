@@ -23,7 +23,7 @@ import pandas as pd
 import build_graph_majors as bgm
 import build_jobs_multi as bjm
 import graph_store
-from vocab_ext import PARENT_EXT, subject_skills
+from vocab_ext import PARENT_EXT, subject_skills, valid_via
 
 ROOT = Path(__file__).resolve().parent
 MULTI = ROOT / "data_multi"
@@ -54,6 +54,11 @@ def report(graph: dict) -> None:
         print(f"■ {name} {develops}")
         for j in linked.get(name, []):
             print(f"    {j['score']:.2f} {j['company']} | {j['role'][:35]} | {j['have'] + list(j['family'])}")
+    print("\n전체 전공 — 역량(근거 과목 수) → 신입 직무 1위")
+    for m in graph["majors"]:
+        skills = ", ".join(f"{s}({len(v)})" for s, v in sorted(m["develops"].items(), key=lambda x: -len(x[1])))
+        top = linked[m["name"]][:1]
+        print(f"  {m['name']}: {skills} → " + (f"{top[0]['company']} {top[0]['role'][:25]} ({top[0]['score']:.2f})" if top else "없음"))
 
 
 def main(sample: bool = False) -> None:
@@ -75,7 +80,8 @@ def main(sample: bool = False) -> None:
                     cache[key] = result
                     RAW.write_text(json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8")
             raw += cache.get(key, [])
-        skills = {s["skill"]: s["via"] for s in bgm.filter_skills(raw, subjects)}   # 같은 역량의 근거 과목은 여기서 합쳐진다
+        found = {s["skill"]: valid_via(s["skill"], s["via"]) for s in bgm.filter_skills(raw, subjects)}
+        skills = {s: via for s, via in found.items() if via}     # 같은 역량의 근거 과목은 여기서 합쳐진다
         for s, via in subject_skills(subjects).items():
             skills[s] = list(dict.fromkeys(skills.get(s, []) + via))
         print(f"  {name} (과목 {len(subjects)}) → {list(skills)}")
