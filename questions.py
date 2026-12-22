@@ -83,6 +83,13 @@ def lean_rerank(ranking: list[dict], keys: list[str]) -> list[dict]:
     return sorted(out, key=lambda m: (-m["score"], -m["evidence_count"]))
 
 
+def without_jobs(tags: list[str], career_type: str = "신입") -> list[str]:
+    """관심 역량 중 이것을 요구하는 신입 공고가 하나도 없는 것. 직무가 관심사와 달라 보이는 이유를 카드에 적는다."""
+    from graph_store import _load
+    asked = {s for j in _load()["jobs"] if career_type in (j.get("career_type") or "") for s in j["requires"] + j["prefers"]}
+    return [t for t in tags if t not in asked]
+
+
 def related_majors(word: str, limit: int = 3) -> list[str]:
     """역량으로는 못 잇지만 이름에 그 말이 들어간 전공 ('환경' → 환경공학과)."""
     from graph_store import _load

@@ -145,6 +145,8 @@ def run(answers: list[str], session: dict, trait_tags: list[str] | None = None,
 
     session["tags"] = list(dict.fromkeys(session.get("tags", []) + tags))
     tags = session["tags"]
+    if lean and not profile_summary:                          # 설명 문단이 3번 답도 언급하게 한다
+        profile_summary = "끌리는 일: " + ", ".join(wide.LEANS[k][0] for k in lean)
 
     # 성향 태그: 근거 태그와 겹치지 않는 것만 0.5 로 추가. 화면에는 따로 표시한다
     inferred = [t for t in (trait_tags or []) if t in set(TAGS) and t not in tags]
@@ -179,7 +181,8 @@ def run(answers: list[str], session: dict, trait_tags: list[str] | None = None,
 
     return {"tags": tags, "inferred_tags": inferred, "ranking": ranking, "total_majors": count_majors(),
             "major": major, "job": job, "jobs": jobs, "subjects": subjects, "profile_summary": profile_summary,
-            "lean": lean, "unmatched": unmatched}
+            "lean": lean, "unmatched": unmatched,
+            "no_jobs": wide.without_jobs(major["matched_skills"]) if WIDE else []}
 
 
 # ── 카드 헬퍼 (LLM 없음). 카드 = 사실(숫자·근거), 문단 = 말(LLM) — docs/20260916_render_v2_스펙.md
@@ -357,6 +360,9 @@ def render(r: dict) -> str:
         L.append(f"[직무]    {j['company']} {j['role']} ({j['career_type']})")
         if j["score"] < graph_meta().get("weak_score", 0):
             L.append(f"{IND}※ 이 전공과 잘 맞는 신입 공고가 아직 부족해요. 아래 직무는 참고만 하세요.")
+        if r.get("no_jobs"):
+            L.append(f"{IND}※ {', '.join(r['no_jobs'])} 을(를) 직접 요구하는 신입 공고는 아직 없어요.")
+            L.append(f"{IND}   대신 이 전공의 다른 역량과 맞는 직무예요.")
         L += _job_lines(j, IND)
         # ── [다음 후보]  2·3위 — [직무]와 같은 줄 형식(9/16). 후보가 둘 이상이면 번호를 매기고 문단을 나눈다(9/17).
         #    신입 공고가 적어 1위가 몰리기 쉬운 것도 [다음 후보]를 두는 이유
