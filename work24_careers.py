@@ -5,6 +5,7 @@
        python work24_careers.py sample     # 대기업 공고 5건만 받아 본문이 충분한지 확인
        python work24_careers.py            # 대기업 공고 전체
        python work24_careers.py 10 40 50   # 기업 구분을 골라 전체 (10 대기업, 40 중견기업, 50 외국계기업)
+       python work24_careers.py stats      # 가장 최근에 받은 전체 파일의 분야 분포
 출력:  data_multi/work24/{sample|raw}_{YYYYMMDD}.json   API 응답을 그대로 옮긴 원본
 명세:  고용24 > OPEN-API > 채용정보 > 3. 공채속보 (목록 210L21, 상세 210D21)
 """
@@ -12,9 +13,11 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 import time
 import xml.etree.ElementTree as ET
+from collections import Counter
 from datetime import date
 from pathlib import Path
 
@@ -89,6 +92,40 @@ def fetch_detail(seq: str) -> dict:
             "recruits": [fields(n) for n in root.iter("empRecrListInfo")]}
 
 
+# LG 공고에 부족했던 분야가 채워지는지 보는 대략적인 키워드
+FIELDS = {
+    "IT·데이터": r"개발자|소프트웨어|프로그래밍|데이터|서버|클라우드|\bAI\b|인공지능|JAVA|Python", "기계·설비": r"기계|설비|금형|CAD",
+    "전기·전자·반도체": r"전기|전자|회로|반도체", "화학·소재": r"화학|소재|고분자|배터리|이차전지",
+    "품질": r"품질|\bQA\b|\bQC\b", "안전·환경": r"안전관리|산업안전|환경안전|환경관리|\bEHS\b|소방",
+    "건축·토목·공조": r"건축|토목|시공|공조|HVAC", "물류·구매·무역": r"물류|구매|무역|수출|\bSCM\b|공급망",
+    "의약·바이오": r"의약|제약|바이오|임상|약사|생명과학", "간호·보건": r"간호|보건", "식품·화장품": r"식품|화장품|영양사|조리",
+    "디자인": r"디자인|디자이너", "홍보·콘텐츠": r"홍보|콘텐츠|광고|영상", "법무·특허": r"법무|법률|특허",
+    "회계·재무·금융": r"회계|재무|세무|자금|금융|증권", "인사·총무": r"인사|총무|노무", "영업·마케팅": r"영업|마케팅",
+}
+
+
+def stats() -> None:
+    files = sorted(OUT.glob("raw_*.json"))
+    if not files:
+        raise SystemExit("받은 전체 파일이 없습니다. python work24_careers.py 10 40 을 먼저 실행하세요.")
+    notices = json.loads(files[-1].read_text(encoding="utf-8"))
+    recruits = [(n, r) for n in notices for r in n["recruits"]]
+    text = [" ".join([n.get("empWantedTitle", ""), r.get("empRecrNm", ""), r.get("jobCont", ""), r.get("sptCertEtc", "")])
+            for n, r in recruits]
+    print(f"{files[-1].name}: 공고 {len(notices)}건, 회사 {len({n.get('empBusiNm') for n in notices})}곳, 모집부문 {len(recruits)}개")
+    print(f"직무설명 30자 이상 {sum(len(r.get('jobCont', '')) >= 30 for _, r in recruits)}개")
+    print("기업 구분:", dict(Counter(n.get("coClcdNm") for n in notices)))
+    print("경력 구분:", dict(Counter(r.get("empWantedCareerNm") for _, r in recruits).most_common(8)))
+    print("많은 회사:", ", ".join(f"{k}({v})" for k, v in Counter(n.get("empBusiNm") for n, _ in recruits).most_common(10)))
+    print("직종명:", ", ".join(f"{k}({v})" for k, v in Counter(
+        j.get("jobsCdKorNm") for n in notices for j in n["jobs"]).most_common(30)))
+    hit = {f: [bool(re.search(p, t, re.I)) for t in text] for f, p in FIELDS.items()}
+    print("분야별 모집부문 수 (겹쳐 셈):")
+    for f, v in sorted(hit.items(), key=lambda x: -sum(x[1])):
+        print(f"  {f}: {sum(v)}")
+    print(f"  어느 분야에도 안 걸림: {sum(not any(col) for col in zip(*hit.values()))}")
+
+
 def main(codes: list[str], sample: bool = False) -> None:
     listing = fetch_list(codes, limit=5 if sample else None)
     if not listing:
@@ -123,6 +160,8 @@ if __name__ == "__main__":
     load_dotenv(ROOT / ".env")
     if args == ["count"]:
         count()
+    elif args == ["stats"]:
+        stats()
     elif args == ["sample"]:
         main(["10"], sample=True)
     elif all(a in COMPANY_TYPES for a in args):
