@@ -1,7 +1,7 @@
 """고용24 공고 + LG 공고 → 역량 추출 → 어휘(vocab)에 추가할 후보 목록.
 
 앞 단계:  python work24_careers.py 10 40
-실행:     python build_jobs_multi.py sample   # 고용24 직무 8개만 추출해 눈으로 확인 (먼저)
+실행:     python build_jobs_multi.py sample   # 고용24 직무 16개만 추출해 눈으로 확인 (먼저)
           python build_jobs_multi.py          # 고용24 + LG 전체 추출 후 후보 목록 출력
 출력:     data_multi/work24/staged_jobs.json, extracted.json, skill_candidates.csv
 
@@ -34,6 +34,12 @@ SYSTEM = EXTRACT_SYSTEM + """
 - 직무에 필요한 전문 지식·업무 방법·규격·장비도 skills 다. 업무 서술에 적힌 것도 포함한다.
   예: 품질관리, GMP, HACCP, 산업안전, 구매, 물류, 수출입통관, 회계, 세무, 용접, PLC, AutoCAD, HPLC, 임상시험
 - 2~4어절 이내의 명사구로 쓴다. "품질관리 업무 전반 수행" → "품질관리"
+- skills 는 "사람이 배워서 할 줄 알게 되는 것" 이다. 넣기 전에 "○○을(를) 할 줄 안다 / ○○ 지식이 있다" 가 자연스러운지 확인한다.
+- 회사가 파는 제품·서비스·브랜드 이름, 고객, 취급 품목은 skills 가 아니다. 그것으로 하는 일을 쓴다.
+  "화장품 원료 수입 업무" → "화장품 원료"(X), "수입 업무"(O) / "자사 쇼핑몰 앱 문의 응대" → 앱 이름(X), "고객 상담"(O)
+- 업무 서술의 핵심 활동을 빠뜨리지 않는다. "식품 포장 설비 점검·수리" → "설비 보전"
+- 협업·커뮤니케이션·성실성 같은 태도는 soft_skills 에만 넣는다.
+- 전공 이름이 자격으로 적혀 있으면("화학공학 전공자") 그 분야 지식으로 보고 skills 에도 넣는다.
 - 외국어 능력(영어, 중국어 등)과 자격증·면허는 skills 가 아니라 qualifications 다.
 - 필수/우대 구분이 없고 업무 서술에만 있는 역량은 required_skills 에 넣는다."""
 
@@ -175,7 +181,8 @@ def report(rows: list[dict], got: dict[str, dict]) -> None:
 def main(sample: bool) -> None:
     rows = load_work24()
     if sample:
-        rows = rows[::max(1, len(rows) // 8)][:8]            # 앞쪽 회사에 몰리지 않게 띄엄띄엄
+        step = max(2, len(rows) // 8)                        # 앞쪽 회사에 몰리지 않게 띄엄띄엄
+        rows = rows[::step][:8] + rows[step // 2::step][:8]  # 앞 8개는 프롬프트를 고칠 때 본 것, 뒤 8개는 처음 보는 것
     else:
         rows += load_lg()
         STAGED.write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
