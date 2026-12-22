@@ -17,8 +17,10 @@ import json
 import re
 import sys
 from collections import Counter, defaultdict
+from typing import Literal
 
-from transform_v2 import EXTRACT_SYSTEM, JobExtraction
+from pydantic import BaseModel, Field
+
 from vocab import canonicalize_all
 from work24_careers import OUT, ROOT
 
@@ -27,21 +29,45 @@ STAGED = OUT / "staged_jobs.json"
 EXTRACTED = OUT / "extracted.json"
 CANDIDATES = OUT / "skill_candidates.csv"
 
-# 원본 프롬프트는 IT 도구 이름 위주라 "GMP", "품질관리" 같은 다른 분야의 역량을 놓친다
-SYSTEM = EXTRACT_SYSTEM + """
+MODEL = "gpt-4o-mini"
 
-[IT 이외 분야 — 추가 규칙]
-- 직무에 필요한 전문 지식·업무 방법·규격·장비도 skills 다. 업무 서술에 적힌 것도 포함한다.
-  예: 품질관리, GMP, HACCP, 산업안전, 구매, 물류, 수출입통관, 회계, 세무, 용접, PLC, AutoCAD, HPLC, 임상시험
-- 2~4어절 이내의 명사구로 쓴다. "품질관리 업무 전반 수행" → "품질관리"
-- skills 는 "사람이 배워서 할 줄 알게 되는 것" 이다. 넣기 전에 "○○을(를) 할 줄 안다 / ○○ 지식이 있다" 가 자연스러운지 확인한다.
-- 회사가 파는 제품·서비스·브랜드 이름, 고객, 취급 품목은 skills 가 아니다. 그것으로 하는 일을 쓴다.
-  "화장품 원료 수입 업무" → "화장품 원료"(X), "수입 업무"(O) / "자사 쇼핑몰 앱 문의 응대" → 앱 이름(X), "고객 상담"(O)
-- 업무 서술의 핵심 활동을 빠뜨리지 않는다. "식품 포장 설비 점검·수리" → "설비 보전"
-- 협업·커뮤니케이션·성실성 같은 태도는 soft_skills 에만 넣는다.
-- 전공 이름이 자격으로 적혀 있으면("화학공학 전공자") 그 분야 지식으로 보고 skills 에도 넣는다.
-- 외국어 능력(영어, 중국어 등)과 자격증·면허는 skills 가 아니라 qualifications 다.
-- 필수/우대 구분이 없고 업무 서술에만 있는 역량은 required_skills 에 넣는다."""
+# 원본 transform_v2 의 프롬프트·스키마는 "기술·도구 이름만" 이라 영업·제조·사무직이 비어 버린다 → 따로 만든다.
+# "제품 이름은 넣지 마라" 고 시키면 잘 안 지켜진다. 대신 전부 적고 종류를 표시하게 한 뒤, 버릴 종류는 코드가 거른다.
+KEEP = ("업무", "지식", "도구")
+
+
+class Item(BaseModel):
+    evidence: str = Field(description="근거가 되는 원문 구절을 그대로 복사 (30자 이내)")
+    kind: Literal["업무", "지식", "도구", "제품·서비스·품목", "태도", "어학·자격·경력"] = Field(description="아래 [종류] 기준으로 고른다")
+    name: str = Field(description="짧은 명사구 (2~12자, 도구는 원문 표기). '업무' 는 반드시 하는 일로: 설비 보전, 해외 영업")
+    preferred: bool = Field(description="[우대 사항] 에만 있으면 true")
+
+
+class JobSkills(BaseModel):
+    items: list[Item] = Field(description="직무명·업무 서술·필수·우대에서 찾은 항목. 최대 12개")
+
+
+SYSTEM = """채용공고 한 건을 읽고, 이 직무에 필요한 항목을 찾아 종류를 표시한다.
+
+[종류]
+- 업무: 이 직무가 하는 일. 어느 회사에서나 통하는 일반적인 이름으로 쓴다. 예: 설비 보전, 품질관리, 해외 영업, 채용, 재고 관리, 고객 상담
+- 지식: 배워서 아는 분야·이론·법규·규격. 전공 이름도 여기. 예: 유기화학, 세법, GMP, 열역학
+- 도구: 소프트웨어·프로그래밍 언어·장비·분석기기. 예: Python, SAP, AutoCAD, PLC, HPLC
+- 제품·서비스·품목: 회사가 만들거나 파는 것, 브랜드·앱·서비스 이름, 취급 품목. 예: 냉장고, 화장품 원료, 자사 쇼핑몰 앱
+- 태도: 협업, 커뮤니케이션, 성실성, 리더십
+- 어학·자격·경력: 영어, 운전면허, 기사 자격증, 학력, 경력 연수
+
+[방법]
+1. 먼저 직무명과 업무 서술에서 '업무' 를 1~4개 찾는다. 기술 이름이 하나도 없는 직무에도 '업무' 는 있다.
+2. 업무 서술이 물건 이름만 나열해도 직무명을 보고 하는 일을 쓴다.
+3. 그 다음 지식·도구와 나머지를 찾는다.
+4. 원문에 없는 내용은 쓰지 않는다. 같은 뜻은 한 번만 쓴다.
+
+[예시]
+직무명: 매장운영 / 업무 서술: 냉장고, 세탁기, 에어컨 / 필수: 성실하신 분
+→ 업무 "매장 운영" · 제품·서비스·품목 "냉장고", "세탁기", "에어컨" · 태도 "성실성"
+직무명: 원료팀 / 업무 서술: 화장품 원료 수입 및 입고 검사 / 필수: 화학 전공, 엑셀 활용 / 우대: 영어 가능자
+→ 업무 "수입 업무", "입고 검사" · 지식 "화학" · 도구 "Excel" · 제품·서비스·품목 "화장품 원료" · 어학·자격·경력 "영어"(우대)"""
 
 GENERIC_ROLE = re.compile(r"신입|경력|인턴|사원|직원|채용|모집|정규직|계약직|종합직|일반직|무관|부문|분야|[\W\d_]")
 BULLET = re.compile(r"^(?:[\s\-–—·•∙ㆍ*※▶■□○●◦▪◆◇>✓✔]+|\(?\d{1,2}[.)]\s+|[①-⑳]\s*)+")
@@ -113,7 +139,7 @@ def payload(row: dict) -> dict:
 
 def cache_key(row: dict) -> str:
     """공고 내용이나 프롬프트가 바뀌면 다시 뽑도록 둘 다 키에 넣는다."""
-    body = SYSTEM + json.dumps(payload(row), ensure_ascii=False, sort_keys=True)
+    body = MODEL + SYSTEM + json.dumps(JobSkills.model_json_schema(), ensure_ascii=False) + json.dumps(payload(row), ensure_ascii=False, sort_keys=True)
     return row["job_id"] + "|" + hashlib.sha1(body.encode()).hexdigest()[:10]
 
 
@@ -126,7 +152,13 @@ def build_chain():
         ("system", "{system}"),
         ("human", "직무명: {role}\n소속: {org}\n채용구분: {career_type}\n\n"
                   "[업무 서술]\n{duties}\n\n[필수 사항]\n{required}\n\n[우대 사항]\n{preferred}")])
-    return prompt.partial(system=SYSTEM) | ChatOpenAI(model="gpt-4o-mini", temperature=0).with_structured_output(JobExtraction)
+    return prompt.partial(system=SYSTEM) | ChatOpenAI(model=MODEL, temperature=0).with_structured_output(JobSkills)
+
+
+def names(ext: dict, preferred: bool | None = None) -> list[str]:
+    """역량으로 쓸 이름만. preferred 를 주면 필수/우대 중 한쪽만."""
+    return list(dict.fromkeys(i["name"].strip() for i in ext["items"]
+                              if i["kind"] in KEEP and preferred in (None, i["preferred"])))
 
 
 def extract(rows: list[dict]) -> dict[str, dict]:
@@ -159,7 +191,7 @@ def report(rows: list[dict], got: dict[str, dict]) -> None:
         ext = got.get(row["job_id"])
         if ext is None:
             continue
-        known, unknown, dropped = canonicalize_all(ext["required_skills"] + ext["preferred_skills"])
+        known, unknown, dropped = canonicalize_all(names(ext))
         mapped[row["source"]].append(len(set(known)))
         # vocab 의 문장 거르기 규칙은 '품질관리', '생산관리' 도 버린다. 짧은 것은 후보로 되살려 사람이 판단한다
         for term in unknown + [t for t in dropped if 0 < len(t) <= 15]:
@@ -191,9 +223,14 @@ def main(sample: bool) -> None:
         for row in rows:
             if ext := got.get(row["job_id"]):
                 print(f"\n■ {row['company']} | {row['role']} | {row['career_type']}")
-                print(f"  업무: {' / '.join(row['duty_lines'])[:140]}")
-                print(f"  필수: {ext['required_skills']}\n  우대: {ext['preferred_skills']}")
-                print(f"  → 지금 어휘로 잡힌 역량: {canonicalize_all(ext['required_skills'] + ext['preferred_skills'])[0]}")
+                print(f"  [공고] {' / '.join(row['duty_lines'])[:140]}")
+                source = re.sub(r"\s+", "", row["role"] + "".join(row["duty_lines"] + row["required_lines"] + row["preferred_lines"]))
+                for kind in KEEP:
+                    print(f"  {kind}: " + ", ".join(i["name"] + ("(우대)" if i["preferred"] else "") for i in ext["items"] if i["kind"] == kind))
+                print("  버림: " + ", ".join(f"{i['name']}[{i['kind']}]" for i in ext["items"] if i["kind"] not in KEEP))
+                if odd := [i["name"] for i in ext["items"] if re.sub(r"\s+", "", i["evidence"]) not in source]:
+                    print("  ※ 근거 구절이 원문과 다름: " + ", ".join(odd))
+                print(f"  → 지금 어휘로 잡힌 역량: {canonicalize_all(names(ext))[0]}")
     else:
         report(rows, got)
 
