@@ -95,12 +95,13 @@ SUBJECT_EXTRA: list[tuple[str, str]] = [
     ("Database", r"데이터 ?베이스"), ("Network", r"네트워크"), ("Algorithm", r"알고리즘"), ("Data Structure", r"자료구조"),
     ("Computer Architecture", r"컴퓨터 ?구조"), ("Security", r"^(?!건강).*(정보보호|보안)"),
     ("Machine Learning", r"기계학습|머신 ?러닝"), ("Deep Learning", r"딥러닝"), ("Computer Vision", r"컴퓨터 ?비전|영상처리"),
-    ("Data Analysis", r"데이터 ?(분석|마이닝|시각화)"), ("Statistics", r"(?<!교)통계(?!적|물리)"),
+    ("Data Analysis", r"데이터 ?(분석|마이닝|시각화)"), ("Statistics", r"(?<!교)통계(?!적|물리)|계량(경제|분석)|자료분석"),
     ("Semiconductor", r"반도체"), ("Electrical Engineering", r"(?<!논리)회로|^전기(기기|공학|응용|설비)|전력(공학|전자|시스템)"),
     ("Signal Processing", r"신호"), ("Control Engineering", r"^(?!대기|항공).*(자동제어|제어공학)"), ("Robotics", r"로봇"),
     ("Telecommunications", r"통신(이론|공학)|(디지털|이동)통신"),
+    ("Mechanical Engineering", r"기계(공학|요소|공작|제도|설계)|^(열|동)역학$|^기구학|진동공학|(왕복|가스터빈)엔진|기체(수리|계통)"),
     ("Materials Engineering", r"신소재|세라믹|(금속|전자|반도체|기계)재료|^재료(과학|강도|상변태|물리|열역학)"),
-    ("Chemical Engineering", r"화공|^반응공학|분리공정|^화학공학"),
+    ("Chemical Engineering", r"화공|^반응공학|분리공정|^화학공학|(?<!식품)(무기|물리|공업)화학"),
     ("Finance", r"재무(?!행정|제표)|금융(?!통계|수학)|투자"), ("Accounting", r"회계(?!층)|세무"), ("Marketing", r"마케팅"),
     ("Optics", r"(?<![관분안])광학"),                                              # 관광학, 분광학, 안광학은 아님
 ]
