@@ -1,0 +1,7 @@
+{
+ "job_id": "example-1", "company": "예시건설 (가상의 회사)", "org": "건설사업관리팀", "role": "건설사업관리(CM) 신입", "career_type": "신입",
+ "duty_lines": ["신축 건물 공사의 일정과 원가를 관리합니다", "기계설비와 전기설비의 설계 도면을 검토합니다", "현장의 품질관리와 안전관리를 맡습니다"],
+ "required_lines": ["건축공학, 기계공학, 전기공학 중 하나를 전공하신 분", "꼼꼼하고 책임감 있는 분"],
+ "preferred_lines": ["AutoCAD, Inventor, Creo, SolidWorks, CATIA 중 하나 이상을 써 보신 분", "건축기사 자격증을 가진 분", "물류센터나 병원 공사에 참여해 보신 분"],
+ "source_url": "", "source": "예시"
+}

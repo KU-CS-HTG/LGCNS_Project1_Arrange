@@ -1,10 +1,10 @@
-"""확장 어휘 — 원본 vocab.py 는 그대로 두고, LG 밖 공고까지 다룰 때만 쓴다.
+"""확장 어휘 — 원본 vocab.py 는 그대로 두고, 여러 회사의 공고를 다룰 때만 쓴다.
 
 원본은 표현이 사전과 정확히 같아야 잡는다. 그런데 공고의 표현은 '품질 관리', '품질 개선 업무', 'QA 오퍼레이션' 처럼
 제각각이라 대부분 놓친다. 여기서는 (1) 원본 사전 → (2) 아래 키워드 규칙 순으로 본다. 한 표현이 여러 역량에 걸릴 수 있다.
 
 새 역량을 넣는 기준 (python vocab_ext.py 로 검사)
-  - 2개 이상 회사의 공고에 나온다 (LG 계열사는 모두 합쳐 1곳으로 센다)
+  - 2개 이상 회사의 공고에 나온다
   - 그 역량을 기르는 과목이 있는 표준학과가 있다
 """
 from __future__ import annotations
@@ -43,7 +43,7 @@ NEW: list[tuple[str, str, str, str | None]] = [
 ]
 
 # 검사에서 떨어져 넣지 않은 것 (2026-12-22): 용접(과목이 있는 전공 없음 → Materials Engineering 으로 묶음),
-#   지식재산(LG 에만 있음 → Law 로 묶음), 환경공학·양자컴퓨팅(한 회사에만 있음), Excel 등 문서 도구(기르는 전공이 없음)
+#   지식재산(한 회사에만 있음 → Law 로 묶음), 환경공학·양자컴퓨팅(한 회사에만 있음), Excel 등 문서 도구(기르는 전공이 없음)
 
 # 원본에 이미 있는 역량을 더 넓게 잡는 규칙
 EXISTING: list[tuple[str, str]] = [
@@ -145,10 +145,6 @@ def subject_skills(subjects: list[str]) -> dict[str, list[str]]:
     return {s: via for s, via in found.items() if via}
 
 
-def is_lg(company: str) -> bool:
-    return bool(re.match(r"LG|엘지|D&O|HSAD", company))
-
-
 def check(candidates: Path) -> None:
     rows = list(csv.DictReader(candidates.open(encoding="utf-8-sig")))
     majors = defaultdict(set)
@@ -165,9 +161,9 @@ def check(candidates: Path) -> None:
             missed.append(r)
         for s in hits:
             terms[s].append(r["표현"])
-            firms[s] |= {"LG" if is_lg(c) else c for c in r["회사예시"].split(" / ")}
+            firms[s] |= set(r["회사예시"].split(" / "))
     print(f"후보 {len(rows)}종 중 {len(rows) - len(missed)}종을 역량으로 묶음, {len(missed)}종은 어휘 밖")
-    print("\n새 역량 | 표현 수 | 회사 수 (LG 는 1곳) | 과목이 있는 전공 수")
+    print("\n새 역량 | 표현 수 | 회사 수 | 과목이 있는 전공 수")
     for s, *_ in NEW:
         ok = len(firms[s]) >= 2 and majors[s]
         print(f"  {'○' if ok else '×'} {s} | {len(terms[s])} | {len(firms[s])} | {len(majors[s])} {sorted(majors[s])[:5]}")

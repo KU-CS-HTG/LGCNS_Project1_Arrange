@@ -1,4 +1,4 @@
-"""표준 학과별 공통 과목 → 역량 추출, 고용24·LG 직무와 합쳐 → data_multi/work24/graph_multi_all.json
+"""표준 학과별 공통 과목 → 역량 추출, 고용24 직무와 합쳐 → data_multi/work24/graph_multi_all.json
 
 앞 단계: python build_jobs_multi.py
 
@@ -45,7 +45,7 @@ def report(graph: dict) -> None:
     used = {s for m in graph["majors"] for s in m["develops"]}
     need = {s for j in graph["jobs"] for s in j["requires"] + j["prefers"]}
     entry = [j for j in graph["jobs"] if "신입" in j["career_type"]]
-    print(f"전공 {len(graph['majors'])}개 / 직무 {len(graph['jobs'])}개 (고용24 {sum(j['source'] != 'LG' for j in graph['jobs'])}개, "
+    print(f"전공 {len(graph['majors'])}개 / 직무 {len(graph['jobs'])}개 ("
           f"신입 가능 {len(entry)}개, 회사 {len({j['company'] for j in graph['jobs']})}곳)")
     print(f"전공과 직무 양쪽에 있는 역량 {len(used & need)}개, 직무에만 있는 역량 {len(need - used)}개")
     linked = {m["name"]: graph_store.find_jobs_by_skills(list(m["develops"]), limit=3, career_type="신입",
@@ -111,7 +111,7 @@ def main(sample: bool = False) -> None:
     graph = {"skills": [], "is_a": dict(PARENT_EXT), "majors": majors, "jobs": bjm.graph_jobs(), "weighted_jobs": True,
              "meta": {"job_scope": "대기업·중견기업 직무", "weak_score": WEAK, "sources": [
                  "과목: 교육부 교육과정 자료(2026-09-28) — 10개 이상 대학에 있는 학과의 공통 과목",
-                 "공고: LG Careers https://careers.lg.com, 고용24 공채속보 https://www.work24.go.kr"]}}
+                 "공고: 고용24 공채속보 https://www.work24.go.kr"]}}
     used = {s for m in majors for s in m["develops"]}
     jobs = {s for j in graph["jobs"] for s in j["requires"] + j["prefers"]}
     graph["skills"] = sorted(used | jobs | set(PARENT_EXT.values()))

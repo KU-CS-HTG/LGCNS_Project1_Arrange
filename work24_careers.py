@@ -1,4 +1,4 @@
-"""고용24 공채속보 수집기 (공식 오픈API). lg_careers.py 의 대기업 확장판.
+"""고용24 공채속보 수집기 (공식 오픈API).
 
 준비:  .env 에 WORK24_API_KEY=발급받은키   (키는 커밋하거나 공유하지 않는다)
 실행:  python work24_careers.py count      # 기업 구분별 공고 수만 확인
@@ -92,7 +92,7 @@ def fetch_detail(seq: str) -> dict:
             "recruits": [fields(n) for n in root.iter("empRecrListInfo")]}
 
 
-# LG 공고에 부족했던 분야가 채워지는지 보는 대략적인 키워드
+# 어느 분야의 공고가 있는지 보는 대략적인 키워드
 FIELDS = {
     "IT·데이터": r"개발자|소프트웨어|프로그래밍|데이터|서버|클라우드|\bAI\b|인공지능|JAVA|Python", "기계·설비": r"기계|설비|금형|CAD",
     "전기·전자·반도체": r"전기|전자|회로|반도체", "화학·소재": r"화학|소재|고분자|배터리|이차전지",

@@ -7,3 +7,7 @@ __pycache__/
 
 # 고용24 공고 원본 (이용 조건 확인 전까지 공개 저장소에 올리지 않는다)
 data_multi/work24/
+
+# LG 공고에서 나온 자료. 원본 data/ 밖에는 두지 않는다
+data_new/
+data_multi/graph_multi.json

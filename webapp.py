@@ -17,7 +17,7 @@ import uuid
 from flask import Flask, Response, abort, jsonify, render_template, request
 
 from app import FOLLOWUP_PREFIX, explain_stream, render, run
-from interview import INTRO_PROMPT, InterviewSession
+from interview import INTRO_PROMPT, WIDE, InterviewSession
 
 app = Flask(__name__)
 app.secret_key = secrets.token_hex(32)   # 서버 재시작 시 기존 세션은 무효화된다 — 데모 규모라 문제 없음
@@ -31,7 +31,7 @@ _RESULTS: dict[str, dict] = {}
 
 @app.get("/")
 def index():
-    return render_template("index.html", intro_prompt=INTRO_PROMPT)
+    return render_template("index.html", intro_prompt=INTRO_PROMPT, wide=WIDE)
 
 
 def _summary_fields(result: dict) -> dict:
