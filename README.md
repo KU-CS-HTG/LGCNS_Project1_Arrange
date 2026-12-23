@@ -1,82 +1,104 @@
-> 📘 **프로젝트가 처음이면 먼저 [docs/프로젝트-설명서.md](docs/프로젝트-설명서.md) 를 읽어 주세요.**
-> 구조 · 데이터 흐름 · 파일별 역할 · 함수 연결 · 점수 계산 · 실행 방법 · Python 문법까지 한 문서에 정리되어 있습니다.
+# 전공·직무 추천: 과목에서 채용공고까지
 
-※환경변수 .env 는 본인 파일을 복사해서 사용하세요.
----
+고등학생이 관심사를 말하면 **어느 전공에 가서, 어떤 과목을 듣고, 어떤 직무로 갈 수 있는지**를 근거와 함께 추천합니다.
 
-## 폴더 구조 (2026-09-15 정리)
+추천은 LLM이 지어내지 않습니다. 대학의 과목과 실제 채용공고에서 뽑은 **역량**으로 전공과 직무를 잇고, LLM은 학생의 말을 읽고 결과를 설명하는 일만 합니다.
 
-```
-LG-CNS-KG-Project-1/
-├── data/                       ← 데이터는 전부 여기. 코드에서 DATA / "파일명" 으로 참조
-│   ├── subject_cleaned.csv     서울대 교육과정 (학교명·전공명·과목명, UTF-8, 105개 전공)
-│   ├── raw/                    LG careers API 응답 원본, 계열사별·날짜별 스냅샷  ← lg_careers.py
-│   │   ├── CNS_20260911.json       ★ 9/11 스냅샷. 신입 공고 9건이 이후 닫혔으므로 지우지 말 것
-│   │   └── LGES_20260915.json …    같은 계열사를 다시 받으면 날짜 파일이 추가되고, 같은 공고는 최신 파일 우선
-│   ├── canon_candidates.txt    직무 쪽에서 나온 CANON 추가 후보 → A 가 어휘집에 넣을지 결정
-│   ├── staged_jobs.json        공고 → 직무 단위로 펼친 것 (LLM 없음)   ← transform_v2.py normalize
-│   ├── extracted_raw.json      직무별 LLM 원출력 캐시                 ← transform_v2.py extract
-│   ├── curated_jobs.jsonl      정규화·검증 결과                       ← transform_v2.py curate
-│   ├── majors_extracted.json   전공별 LLM 원출력 캐시                 ← build_graph_majors.py
-│   └── graph.json              최종 그래프 (skills / majors / jobs)   ← build_graph_*.py
-├── vocab.py                A  통제 어휘 (CANON, canonicalize)
-├── build_graph_jobs.py     C  직무 절반 → graph.json
-├── build_graph_majors.py   C  전공 절반 → graph.json   (LLM 호출: 전공당 1회)
-├── graph_store.py          B  graph.json 조회 함수 (LLM 없음)
-├── app.py                  D  온라인 파이프라인 (질문 3개 → 전공·과목·직무)
-├── webapp.py               D  위 파이프라인을 감싼 웹 페이지 (Flask)
-├── templates/index.html    D  웹 페이지 화면
-├── check.py                D  확인 3건 + 평가셋(evals/) 실행
-├── interview.py               대화형 입력 모드 어댑터 — user_analysis/ 를 우리 입력으로 (python app.py --interview)
-├── user_analysis/             자기소개 → 7개 영역 프로필 (팀원 모듈, 그대로 보존. interview.py 가 interest·strength 만 사용)
-├── evals/                     평가셋 — cases.json(3질문 모드 10건), interview_cases.json(인터뷰 모드 2건)
-├── lg_careers.py              수집 (완료. 다시 돌릴 일 거의 없음)
-├── transform_v2.py            직무 데이터 가공 파이프라인
-├── requirements.txt            의존성 목록
-└── skeleton.py                walking skeleton (전부 가짜, 흐름 확인용)
+> **학생:** 법이나 사회 문제에 관심이 많아 / 모의재판 동아리에서 변호사 역할을 했어 / 사람을 만나는 일이 끌려
+>
+> - **전공:** 법학과
+> - **과목:** 형법총론, 형사소송법, 행정법총론
+> - **직무:** LG디스플레이 ER(노경). 요구하는 역량 중 Law는 전공에서 배우고, Human Resources는 따로 준비해야 함
+> - **넣지 못한 관심사:** 사회 문제 (이을 수 있는 역량이 없어 그렇다고 알림)
+
+## 무엇을 바꿨나
+
+이 저장소는 팀 프로젝트 [LG-CNS-KG-Project-1](https://github.com/KU-CS-HTG/LG-CNS-KG-Project-1)을 재현한 뒤, **서울대 교육과정과 LG 공고만 쓰던 한계**를 넓힌 것입니다.
+
+| | 원본 | 지금 |
+|---|---|---|
+| 전공 자료 | 서울대 한 곳 | 10개 이상 대학에 있는 **128개 학과의 공통 과목** |
+| 추천할 수 있는 전공 | 61개 | **88개** |
+| 직무 | LG 108개 | LG와 고용24 **283개 (회사 65곳)** |
+| 역량 사전 | 똑같은 표현만 찾음 | 키워드로도 찾고, 식품·법·안전 등 **21개 역량 추가** |
+| LLM | `gpt-4o-mini` | `gpt-6-luna` (비교해서 선택) |
+
+## 어떻게 추천하나
+
+```mermaid
+flowchart LR
+    A[대학 과목] -->|LLM + 규칙| S((역량))
+    B[채용공고] -->|LLM + 규칙| S
+    U[학생의 관심사] -->|LLM + 사전| S
+    S --> R[전공 → 과목 → 직무 추천]
 ```
 
-- 경로는 각 스크립트 위치 기준(`Path(__file__).parent / "data"`)이라 **어느 폴더에서 실행해도 동일**하게 동작합니다.
-- LLM 캐시(`extracted_raw.json`, `majors_extracted.json`)는 **커밋 대상**입니다. 공유하면 다른 사람은 LLM을 다시 부르지 않아도 됩니다. 재추출이 필요할 때만 지웁니다.
-- 수집: `python lg_careers.py LGES LGU LGD` (코드 생략 시 CNS 제외 전 계열사). 서비스 정의는 **LG 계열사 신입 직무 진로 추천** — 직무 추천은 `career_type="신입"` 우선.
-- 실행 순서: `lg_careers.py` → `transform_v2.py normalize / extract / curate` → `build_graph_jobs.py` → `build_graph_majors.py sample` (눈으로 확인) → `build_graph_majors.py` → `app.py` / `check.py`
+과목 이름과 공고 문장은 서로 다른 말을 씁니다. 공고의 `안전관리`와 대학의 `소방학개론`을 모두 `Occupational Safety`라는 역량으로 바꿔야 이어집니다. 추천 순위는 이 연결을 코드로 계산해 정하므로, 읽어 낸 역량이 같으면 추천도 같습니다.
 
-## 웹 페이지로 실행하기
+## 문제를 찾아 고친 과정
+
+**1. 점수가 높은데 틀린 추천이 있었습니다.** 간호학과의 1위가 재무·경영전략을 요구하는 직무였고, 점수는 0.98로 거의 만점이었습니다. LLM이 `간호관리학`을 경영 과목으로 봤기 때문입니다. 모든 전공의 1위 직무와 근거 과목을 직접 읽어 원인을 찾고, 역량마다 인정할 과목의 규칙을 두었습니다. 지금은 0.33이고, 맞는 공고가 부족하다고 표시합니다.
+
+**2. LLM에게 버리는 일을 맡기면 잘 지키지 않았습니다.** 공고에서 제품 이름을 빼라고 해도 역량으로 나왔습니다. 그래서 LLM은 항목의 **종류만 나누고**, 버리는 일은 코드가 합니다. 공고에 근거가 없는 항목도 코드가 걸러 냅니다.
+
+**3. 모델을 바꾸자 새로운 문제가 생겼습니다.** 새 모델은 틀린 답이 훨씬 적었지만, "최대 12개"라는 제한 때문에 긴 공고에서 전공과 도구를 빠뜨렸습니다. 제한을 늘리고, 직무명과 도구 이름은 코드가 직접 읽게 했습니다.
+
+**4. 평가를 통과해도 놓친 것이 있었습니다.** 학생 12명 시험을 모두 통과했지만, 출력을 읽어 보니 "인공지능"에 관심 있다는 학생에게서 Python만 잡혔습니다. 관심사를 사전에서 한 번 더 찾게 하고, 평가도 관심사가 빠지면 실패하도록 바꿨습니다.
+
+자세한 과정과 실행 결과는 노트북에 있습니다.
+
+| 노트북 | 내용 |
+|---|---|
+| [multi_university.ipynb](notebooks/multi_university.ipynb) | **넓히고 고친 과정** (128개 학과, LG 밖의 공고, 모델 비교, 오류 수정) |
+| [pipeline_walkthrough.ipynb](notebooks/pipeline_walkthrough.ipynb) | 원본 프로젝트의 재현과 단계별 설명 |
+
+## 한계
+
+- **추천의 정확도는 재지 않았습니다.** 전공별 1위 직무를 눈으로 확인했고, 학생 13명의 답으로 점검했습니다. 이 답과 기대하는 전공, 모델을 비교한 정답표는 AI로 만들었고, 규칙도 같은 자료를 보며 고쳤습니다.
+- **128개 학과 중 40개는 추천할 수 없습니다.** 국어국문·음악·철학처럼 공고가 요구하는 역량과 겹치지 않는 학과입니다.
+- **88개 중 24개는 맞는 신입 공고가 부족합니다.** 앱도 그렇게 표시합니다. 신입 공고가 약 150개뿐이라, 병원·학교·건설 쪽 직무가 거의 없습니다.
+
+## 실행하기
+
+Python 3.12에서 확인했습니다. `.env` 파일에 `OPENAI_API_KEY`를 적어야 합니다.
 
 ```
 pip install -r requirements.txt
-python webapp.py
+python app.py --basic      # 질문 3개로 추천받기
+python webapp.py           # 웹 페이지 (http://localhost:5000)
 ```
 
-`http://localhost:5000` 접속. `app.py`(CLI)의 기본 흐름(플래그 없이 `python app.py`)과 완전히 같은 인터뷰를
-씁니다 — `interview.InterviewSession`으로 `user_analysis/main.py`와 같은 적응형 질문(7개 영역)을 채팅
-형태로 한 걸음씩 진행하고, 끝나면 `run` / `render` / `explain_stream`을 그대로 불러 전공·과목·직무를
-찾습니다. `.env`에 `OPENAI_API_KEY`가 있어야 합니다.
-
-화면에는 `[진로 추천]` 문단만 보입니다. 전공 순위·근거 과목·직무 커버리지 같은 세부 근거는 결과 화면
-아래 "세부 근거 보기" 링크로 따로 열리는 `/details/<result_id>` 페이지에서 확인합니다.
-
-## `app.py` 입력 방식 4가지 + 역방향 질의
+내려받은 상태에서는 **원본 그래프(서울대·LG)** 로 실행됩니다. 넓힌 그래프에는 고용24 공고가 들어 있어 이용 조건에 따라 저장소에 올리지 않았습니다. 직접 만들려면 `.env`에 [고용24 오픈API](https://www.work24.go.kr) 인증키 `WORK24_API_KEY`를 추가하고 아래 순서로 실행합니다. 받는 날짜에 따라 공고와 결과가 달라집니다.
 
 ```
-python app.py                     # 기본값: user_analysis/main.py 와 완전히 같은 흐름 (7개 영역, 적응형 질문)
-python app.py --interview         # 데모용 축약 인터뷰 (관심·강점 2개 영역, 고정 질문 최대 1회)
-python app.py --profile <path>    # main.py 가 저장한 프로필 JSON을 그대로 읽어서 바로 추천 (대화 없음)
-python app.py --basic             # user_analysis 연동 이전의 고정 3질문 모드
-python app.py --job "Smart Factory"  # 역방향: 이 직무에 가려면 어느 전공? (LLM 0회, 직무명 일부 또는 '회사 직무명')
+python work24_careers.py 10 40      # 공고 받기
+python build_jobs_multi.py          # 공고 → 역량
+python build_majors_multi.py        # 과목 → 역량, 그래프 저장
+python check_wide.py                # 학생 13명으로 점검
 ```
 
-`--basic`을 뺀 세 방식은 "① 데이터 분석 ② 시스템 설계 ③ 사람·일정 조율" 객관식(Q3)을 따로 묻지 않습니다 —
-자연스러운 인터뷰 중간에 갑자기 객관식이 끼어드는 게 어색해서, 이미 모은 프로필(강점·공부 스타일·친구
-관계·가치관 등)로 `interview.infer_orientation()`이 같은 판단을 대신합니다. `[진로 추천]` 문단도 이제
-프로필 요약(`interview.profile_summary_text()`)을 함께 받아서, 근거가 있을 때만 학생의 관심사·성향을
-자연스럽게 엮어 씁니다 (`--basic`은 프로필이 없으므로 전공·과목·직무 설명만 그대로).
+넓힌 그래프로 앱을 쓰려면 환경변수 `GRAPH_PATH`를 `data_multi/work24/graph_multi_all.json`으로 지정합니다.
 
-`--profile`은 `user_analysis/main.py`를 따로 실행해서 만든 `output/student_profile.json`(또는 같은 스키마의 파일)을 받습니다:
+## 주요 파일
 
-```
-cd user_analysis && python main.py        # → user_analysis/output/student_profile.json 저장
-cd .. && python app.py --profile user_analysis/output/student_profile.json
-```
+| 파일 | 하는 일 |
+|---|---|
+| `build_major_subjects.py` | 교육부 자료에서 128개 학과의 공통 과목 뽑기 |
+| `work24_careers.py`, `build_jobs_multi.py` | 고용24 공고 받기, 공고에서 역량 뽑기 |
+| `build_majors_multi.py` | 과목에서 역량을 뽑아 공고와 합친 그래프 만들기 |
+| `vocab.py`, `vocab_ext.py` | 역량 사전 (원본, 넓힌 것) |
+| `graph_store.py` | 그래프 조회와 점수 계산 |
+| `app.py`, `questions.py`, `interview.py` | 질문, 학생 답변 읽기, 추천과 설명 |
+| `check.py`, `check_wide.py`, `compare_models.py` | 원본 그래프 평가, 넓힌 그래프 점검, 모델 비교 |
 
-네 방식 모두 `interview.py`(`interview()` / `full_interview()` / `from_profile_file()`)를 거쳐 같은 모양의 입력으로 수렴하므로, 이후 파이프라인(`run`/`render`/`explain`)은 동일하게 동작합니다. `user_analysis/`의 7개 영역 중 매칭 근거가 있는 `interest`·`strength`만 쓰고(`interview.py`의 `profile_to_inputs()`), 나머지 5개는 그대로 보존만 됩니다.
+원본의 구조와 실행 방법은 [원본 README](docs/원본-README.md)와 [프로젝트 설명서](docs/프로젝트-설명서.md)에 있습니다.
+
+## 팀 작업과 이후 작업의 구분
+
+- **팀 프로젝트 (2026년 9월):** 역량으로 전공과 직무를 잇는 설계, LG 공고 수집, 원본 역량 사전, 대화와 웹 화면
+- **이 저장소에서 더한 것:** 재현 노트북, 128개 학과와 고용24로 넓히기, 역량 사전 확장, 점수 계산과 질문 개선, 모델 교체, 점검 도구. AI 코딩 도구 Claude Code를 함께 썼습니다.
+
+## 자료 출처
+
+- **과목:** 교육부 교육과정 자료 (2026-09-28). 이용 조건은 아직 확인하지 않았습니다.
+- **공고:** [LG Careers](https://careers.lg.com), [고용24](https://www.work24.go.kr) 공채속보. 고용24 자료는 공공누리 제4유형이라 공고 원문과 추출 결과를 올리지 않고 집계만 공개합니다.
