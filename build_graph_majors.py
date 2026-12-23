@@ -101,7 +101,8 @@ EXTRACT_SYSTEM = """너는 대학 교육과정을 분석해 전공이 기르는 
 {vocab_list}"""
 
 
-def build_chain():
+def build_chain(model: str = "gpt-4o-mini", include_raw: bool = False, **options):
+    """include_raw 와 options 는 compare_models.py 가 모델을 비교할 때만 쓴다."""
     from dotenv import load_dotenv
     from langchain_core.prompts import ChatPromptTemplate
     from langchain_openai import ChatOpenAI
@@ -110,12 +111,12 @@ def build_chain():
     load_dotenv()
     vocab_list = ", ".join(sorted(set(CANON.values()) - MAJOR_SKIP))   # 전공 쪽 제외 역량은 목록에서도 뺀다
 
-    llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
+    llm = ChatOpenAI(model=model, **(options or {"temperature": 0}))
     prompt = ChatPromptTemplate.from_messages([
         ("system", EXTRACT_SYSTEM),
         ("human", "전공명: {major}\n\n개설 과목 ({n}개):\n{subjects}"),
     ]).partial(vocab_list=vocab_list)
-    return prompt | llm.with_structured_output(MajorSkills)
+    return prompt | llm.with_structured_output(MajorSkills, include_raw=include_raw)
 
 
 def call_llm(major: str, subjects: list[str], chain=None) -> list[dict]:
