@@ -7,8 +7,8 @@
     python build_majors_multi.py            # 전체
 
 추출·검증은 원본 build_graph_majors.py 의 함수를 그대로 쓴다. 다만 과목을 CHUNK 개씩 나눠 묻고 합친다.
-  한 번에 다 주면 역량이 빠졌다 (컴퓨터공학 28과목에서 네트워크·머신러닝·프로그래밍·보안 누락, 2026-12-22 시범). 원출력은 data_multi/majors_raw.json 에
-저장해, 다시 실행해도 이미 받은 학과는 부르지 않는다. 확장 어휘(vocab_ext)의 새 역량은 과목명 규칙으로 더한다 (LLM 없음).
+  한 번에 다 주면 역량이 빠졌다 (컴퓨터공학 28과목에서 네트워크·머신러닝·프로그래밍·보안 누락, 2026-12-22 시범). 원출력은 모델별 파일(data_multi/majors_raw_모델.json)에
+저장해, 다시 실행해도 이미 받은 학과는 부르지 않는다. 모델은 compare_models.py 로 비교해 골랐다 (majors_raw.json 은 이전 모델 gpt-4o-mini 의 답). 확장 어휘(vocab_ext)의 새 역량은 과목명 규칙으로 더한다 (LLM 없음).
 고용24 공고가 들어간 그래프라 공개 저장소에 올리지 않는 폴더(data_multi/work24)에 둔다.
 결과로 앱을 돌리려면 GRAPH_PATH=data_multi/work24/graph_multi_all.json
 """
@@ -28,7 +28,8 @@ from vocab_ext import PARENT_EXT, subject_skills, valid_via
 ROOT = Path(__file__).resolve().parent
 MULTI = ROOT / "data_multi"
 SUBJECTS = MULTI / "curriculum" / "common_by_major.csv"
-RAW = MULTI / "majors_raw.json"
+MODEL, OPTIONS = "gpt-6-luna", {"reasoning_effort": "none", "temperature": 0}   # 16개 학과 비교: 찾은 역량 63% → 88%, 틀린 역량 14.3개 → 0개 (2026-12-23)
+RAW = MULTI / f"majors_raw_{MODEL}.json"      # 모델별로 나눈다. 한 파일에 담으면 모델을 바꿔도 이전 모델의 답을 쓴다
 OUTPUT = bjm.OUT / "graph_multi_all.json"
 CHUNK = 12
 WEAK = 0.4        # 이보다 낮으면 추천이라고 하기 어렵다. 0.3 이면 과목 1개로 이어진 전공(무용 0.35, 초등교육 0.37)이 빠져나간다
@@ -70,7 +71,7 @@ def main(sample: bool = False) -> None:
     if sample:
         table = table[table["표준학과"].isin(SAMPLE)]
     cache = json.loads(RAW.read_text(encoding="utf-8")) if RAW.exists() else {}
-    chain, majors = None, []
+    chain, majors, failed = None, [], 0
     for major, g in table.groupby("표준학과"):
         name, subjects = f"{major}과", g["과목명"].tolist()     # 개설 대학이 많은 순
         raw = []
@@ -78,11 +79,12 @@ def main(sample: bool = False) -> None:
             part = subjects[i:i + CHUNK]
             key = f"{major}|{'/'.join(part)}"                    # 과목 묶음이 바뀌면 다시 묻는다
             if key not in cache:
-                chain = chain or bgm.build_chain()
+                chain = chain or bgm.build_chain(MODEL, **OPTIONS)
                 try:                                             # 실패만 저장하지 않는다. '역량 없음'(빈 목록)은 저장해야
                     answer = chain.invoke({"major": name, "n": len(part), "subjects": "\n".join(f"- {s}" for s in part)})
                 except Exception as e:                           # 다시 묻지 않고, 실행할 때마다 결과가 바뀌지 않는다
-                    print(f"  ! 추출 실패 {name}: {type(e).__name__}")
+                    print(f"  ! 추출 실패 {name}: {type(e).__name__} {str(e)[:150]}")
+                    failed += 1
                     continue
                 cache[key] = [s.model_dump() for s in answer.skills]
                 RAW.write_text(json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -99,6 +101,8 @@ def main(sample: bool = False) -> None:
                 "develops": skills,
                 "subject_schools": dict(zip(g["과목명"], map(int, g["대학수"]))),
             })
+    if failed:
+        print(f"\n! {failed}번 실패했습니다. 다시 실행하면 실패한 것만 묻습니다. 아래 결과는 그만큼 빠져 있습니다.")
     if sample:
         print("\n(sample: 확인만 하고 그래프는 쓰지 않습니다)")
         return
