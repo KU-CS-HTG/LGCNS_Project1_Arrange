@@ -8,6 +8,8 @@ import re
 
 from pydantic import BaseModel, Field
 
+from vocab_ext import canonicalize_ext
+
 # 3번 질문의 선택지: (보여줄 말, 여기에 맞는 전공이 기르는 역량)
 #   원본의 ①②③ 은 태그 1개로 바뀌었는데, ③ Project Management 는 기르는 전공이 없어 답이 버려졌다 (2026-12-22).
 #   그래서 태그로 바꾸지 않고, 이미 관심사와 이어진 전공들 사이의 순위에 반영한다 (lean_rerank).
@@ -37,13 +39,39 @@ TAG_SYSTEM = """고등학생의 답변에서 역량 태그를 뽑습니다.
 1. 답변에 **직접 근거가 있는 태그만** 고릅니다. '옷 만들기'는 Fashion 의 근거지만 Marketing 의 근거는 아닙니다.
 2. 개수를 채우려 하지 마세요. 근거가 1개면 1개만 냅니다. 보통 1~3개, 최대 5개입니다.
 3. 목록에 없는 말은 tags 에 만들지 마세요. 억지로 가까운 태그로 바꾸지도 마세요.
-4. [관심 분야]에 적힌 분야 중 맞는 태그가 없는 것은 답변에 쓰인 말 그대로 unmatched 에 적습니다 (예: 환경, 음악).
-   이미 태그로 바꾼 분야, 활동 이름, 성격은 unmatched 에 적지 않습니다."""
+4. [관심 분야]에서 학생이 관심 있다고 한 분야를 interests 에 답변에 쓰인 말 그대로, 하나씩 모두 적습니다 (예: 기계, 음악).
+   싫다고 한 분야와 '잘 모르겠어' 같은 말은 적지 않습니다.
+5. interests 중 맞는 태그가 없는 것은 unmatched 에도 적습니다 (예: 음악). 이미 태그로 바꾼 분야는 unmatched 에 적지 않습니다."""
 
 
 class WideTags(BaseModel):
     tags: list[str] = Field(description="답변에 직접 근거가 있는 태그만. 근거 없으면 넣지 않는다. 최대 5개", max_length=5)
+    interests: list[str] = Field(default_factory=list, description="관심 있다고 한 분야를 하나씩 모두. 답변에 쓰인 말 그대로. 없으면 빈 목록")
     unmatched: list[str] = Field(default_factory=list, description="맞는 태그가 없는 관심 분야. 답변에 쓰인 말 그대로. 없으면 빈 목록")
+
+
+# 공고에는 잘 안 나오지만 학생이 자주 쓰는 말. 사전(vocab_ext)이 못 잡는 것만, 글자가 똑같을 때만 쓴다
+STUDENT_WORDS = {"법": "Law", "법률": "Law", "약": "Pharmaceutical Science", "안전": "Occupational Safety", "주식": "Finance",
+                 "유튜브": "Media Content", "데이터": "Data Analysis", "여행": "Hospitality", "관광": "Hospitality"}
+DONT_KNOW = re.compile(r"모르|모름|딱히|없(어|음|다|습니다)")
+
+
+def link_interests(res: WideTags, text: str, known: set[str]) -> tuple[list[str], list[str]]:
+    """LLM 의 답 → (태그, 이을 수 없는 관심사). 관심사는 LLM 이 고른 태그에만 맡기지 않고 사전으로 한 번 더 찾는다.
+
+    '인공지능이랑 게임' 에서 LLM 이 Python 만 고르고 인공지능을 빠뜨린 일, '소방' 을 태그로 바꾸고도 못 이었다고 적은 일이
+    있었다 (2026-12-23, check_wide.py). 답변에 없는 말은 버린다.
+    """
+    tags, missed = [t for t in res.tags if t in known], []
+    for word in dict.fromkeys(w.strip() for w in res.interests + res.unmatched):
+        if not word or word not in text or DONT_KNOW.search(word):
+            continue
+        found = canonicalize_ext(word) or [STUDENT_WORDS.get(word, "")]
+        found = [s for s in found if s in known]
+        tags += found
+        if not found and word in res.unmatched:
+            missed.append(word)
+    return list(dict.fromkeys(tags)), missed
 
 
 def answers_text(answers: list[str]) -> str:

@@ -105,8 +105,7 @@ def read_answers(answers: list[str]) -> tuple[list[str], list[str]]:
     prompt = ChatPromptTemplate.from_messages([("system", wide.TAG_SYSTEM), ("human", "{answers}")])
     text = wide.answers_text(answers)
     res = (prompt | _llm.with_structured_output(wide.WideTags)).invoke({"tag_list": ", ".join(TAGS), "answers": text})
-    return ([t for t in dict.fromkeys(res.tags) if t in set(TAGS)],
-            [w for w in dict.fromkeys(res.unmatched) if w.strip() and w in text])       # 답변에 없는 말은 버린다
+    return wide.link_interests(res, text, set(TAGS))
 
 
 TRAIT_TAG_WEIGHT = 0.5   # 성향에서 추정한 태그 — 근거가 아니라 연관에서 온 것이라 절반만 믿는다 (vocab.TRAIT_TO_SKILL 참고)

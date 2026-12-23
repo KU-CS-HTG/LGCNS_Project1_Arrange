@@ -1,14 +1,15 @@
 [
- {"id": 1, "answers": ["식품이랑 건강에 관심 있어", "화학 실험이랑 빵 만들기를 좋아해", "5"], "expect_major_top3": ["식품공학과", "식품영양학과"], "note": "식품"},
- {"id": 2, "answers": ["법이나 사회 문제에 관심이 많아", "모의재판 동아리에서 변호사 역할을 했어", "3"], "expect_major_top3": ["법학과", "경찰행정학과", "행정학과"], "note": "법"},
- {"id": 3, "answers": ["기계랑 로봇", "라즈베리파이로 로봇팔을 만들어 봤어", "2"], "expect_major_top3": ["기계공학과", "메카트로닉스공학과"], "note": "기계·로봇"},
- {"id": 4, "answers": ["생명과학이랑 약", "생물 시간에 미생물 관찰한 게 재밌었어", "5"], "expect_major_top3": ["약학과", "제약공학과", "생명과학과", "생명공학과"], "note": "생명·제약"},
+ {"id": 1, "answers": ["식품이랑 건강에 관심 있어", "화학 실험이랑 빵 만들기를 좋아해", "5"], "expect_major_top3": ["식품공학과", "식품영양학과"], "note": "식품", "expect_tags": ["Food Science"]},
+ {"id": 2, "answers": ["법이나 사회 문제에 관심이 많아", "모의재판 동아리에서 변호사 역할을 했어", "3"], "expect_major_top3": ["법학과", "경찰행정학과", "행정학과"], "note": "법", "expect_tags": ["Law"]},
+ {"id": 3, "answers": ["기계랑 로봇", "라즈베리파이로 로봇팔을 만들어 봤어", "2"], "expect_major_top3": ["기계공학과", "메카트로닉스공학과"], "note": "기계·로봇", "expect_tags": ["Mechanical Engineering", "Robotics"]},
+ {"id": 4, "answers": ["생명과학이랑 약", "생물 시간에 미생물 관찰한 게 재밌었어", "5"], "expect_major_top3": ["약학과", "제약공학과", "생명과학과", "생명공학과"], "note": "생명·제약", "expect_tags": ["Life Science", "Pharmaceutical Science"]},
  {"id": 5, "answers": ["그림 그리는 거랑 포스터 만들기", "포토샵으로 축제 포스터를 만들었어", "4"], "expect_major_top3": ["시각디자인학과", "디자인학과", "산업디자인학과", "만화애니메이션학과"], "note": "디자인"},
- {"id": 6, "answers": ["주식이랑 경제 뉴스 보는 거", "동아리 회계를 맡아서 장부를 정리했어", "1"], "expect_major_top3": ["회계학과", "경제학과", "경제금융학과", "경영학과"], "note": "경제·회계"},
- {"id": 7, "answers": ["배터리랑 신소재", "화학 시간에 전지 만드는 실험을 했어", "2"], "expect_major_top3": ["신소재공학과", "화학공학과", "화학과"], "note": "배터리·소재"},
- {"id": 8, "answers": ["안전이나 소방 쪽 일이 멋있어 보여", "학교 안전 지킴이 활동을 했어", "5"], "expect_major_top3": ["소방방재학과"], "note": "안전"},
- {"id": 9, "answers": ["유튜브 영상 만들기", "방송부에서 영상 편집을 했어", "4"], "expect_major_top3": ["미디어커뮤니케이션학과", "문화콘텐츠학과", "영화영상학과", "광고홍보학과"], "note": "영상"},
- {"id": 10, "answers": ["인공지능이랑 게임", "파이썬으로 간단한 게임을 만들어 봤어", "2"], "expect_major_top3": ["인공지능학과", "컴퓨터공학과", "소프트웨어학과", "컴퓨터교육과"], "note": "IT 대조군"},
+ {"id": 6, "answers": ["주식이랑 경제 뉴스 보는 거", "동아리 회계를 맡아서 장부를 정리했어", "1"], "expect_major_top3": ["회계학과", "경제학과", "경제금융학과", "경영학과"], "note": "경제·회계", "expect_tags": ["Economics", "Accounting"]},
+ {"id": 7, "answers": ["배터리랑 신소재", "화학 시간에 전지 만드는 실험을 했어", "2"], "expect_major_top3": ["신소재공학과", "화학공학과", "화학과"], "note": "배터리·소재", "expect_tags": ["Electrochemistry", "Materials Engineering"]},
+ {"id": 8, "answers": ["안전이나 소방 쪽 일이 멋있어 보여", "학교 안전 지킴이 활동을 했어", "5"], "expect_major_top3": ["소방방재학과"], "note": "안전", "expect_tags": ["Occupational Safety"]},
+ {"id": 9, "answers": ["유튜브 영상 만들기", "방송부에서 영상 편집을 했어", "4"], "expect_major_top3": ["미디어커뮤니케이션학과", "문화콘텐츠학과", "영화영상학과", "광고홍보학과"], "note": "영상", "expect_tags": ["Media Content"]},
+ {"id": 10, "answers": ["인공지능이랑 게임", "파이썬으로 간단한 게임을 만들어 봤어", "2"], "expect_major_top3": ["인공지능학과", "컴퓨터공학과", "소프트웨어학과", "컴퓨터교육과"], "note": "IT 대조군", "expect_tags": ["Machine Learning"]},
  {"id": 11, "answers": ["음악이랑 환경", "밴드부에서 기타를 쳤어", "4"], "expect_unmatched": ["음악", "환경"], "note": "맞는 역량이 없는 관심사. 억지로 바꾸지 않고 못 넣었다고 알려야 한다"},
- {"id": 12, "answers": ["잘 모르겠어", "딱히 없어", "3"], "expect_followup": true, "note": "답이 비었을 때 되물어야 한다"}
+ {"id": 12, "answers": ["잘 모르겠어", "딱히 없어", "3"], "expect_followup": true, "note": "답이 비었을 때 되물어야 한다. '잘 모르겠어'를 관심사로 보면 안 된다"},
+ {"id": 13, "answers": ["기계는 싫고 패션이 좋아", "옷을 직접 만들어 봤어", "4"], "expect_major_top3": ["의류학과", "패션디자인학과"], "expect_tags": ["Fashion"], "forbid_tags": ["Mechanical Engineering"], "note": "싫다고 한 분야는 넣지 않아야 한다"}
 ]
