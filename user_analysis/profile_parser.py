@@ -2,7 +2,11 @@
 
 from dotenv import load_dotenv
 
-from langchain_openai import ChatOpenAI
+import sys
+from pathlib import Path
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))      # llm_config.py 는 저장소 최상위에 있다
+from llm_config import chat
 from langchain_core.prompts import ChatPromptTemplate
 
 from schemas import (
@@ -30,10 +34,7 @@ load_dotenv()
 # 2. LLM 생성
 # =========================================
 
-llm = ChatOpenAI(
-    model="gpt-4o-mini",
-    temperature=0
-)
+llm = chat()
 
 
 # =========================================

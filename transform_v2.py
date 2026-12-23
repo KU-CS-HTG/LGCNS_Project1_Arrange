@@ -247,10 +247,10 @@ EXTRACT_SYSTEM = """너는 채용공고 정제 전문가다. 아래 규칙을 �
 def build_chain():
     from dotenv import load_dotenv
     from langchain_core.prompts import ChatPromptTemplate
-    from langchain_openai import ChatOpenAI
+    from llm_config import chat
 
     load_dotenv()
-    llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
+    llm = chat()
     prompt = ChatPromptTemplate.from_messages([
         ("system", EXTRACT_SYSTEM),
         ("human",

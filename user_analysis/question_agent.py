@@ -2,7 +2,11 @@
 
 from pydantic import BaseModel, Field
 
-from langchain_openai import ChatOpenAI
+import sys
+from pathlib import Path
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))      # llm_config.py 는 저장소 최상위에 있다
+from llm_config import chat
 from langchain_core.prompts import ChatPromptTemplate
 
 from dotenv import load_dotenv
@@ -30,10 +34,7 @@ class QuestionResult(BaseModel):
 # LLM
 # =========================================
 
-llm = ChatOpenAI(
-    model="gpt-4o-mini",
-    temperature=0.3
-)
+llm = chat(temperature=0.3)
 
 
 question_llm = llm.with_structured_output(

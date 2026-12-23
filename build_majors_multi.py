@@ -23,12 +23,12 @@ import pandas as pd
 import build_graph_majors as bgm
 import build_jobs_multi as bjm
 import graph_store
+from llm_config import MODEL
 from vocab_ext import PARENT_EXT, subject_skills, valid_via
 
 ROOT = Path(__file__).resolve().parent
 MULTI = ROOT / "data_multi"
 SUBJECTS = MULTI / "curriculum" / "common_by_major.csv"
-MODEL, OPTIONS = "gpt-6-luna", {"reasoning_effort": "none", "temperature": 0}   # 16개 학과 비교: 찾은 역량 63% → 88%, 틀린 역량 14.3개 → 0개 (2026-12-23)
 RAW = MULTI / f"majors_raw_{MODEL}.json"      # 모델별로 나눈다. 한 파일에 담으면 모델을 바꿔도 이전 모델의 답을 쓴다
 OUTPUT = bjm.OUT / "graph_multi_all.json"
 CHUNK = 12
@@ -79,7 +79,7 @@ def main(sample: bool = False) -> None:
             part = subjects[i:i + CHUNK]
             key = f"{major}|{'/'.join(part)}"                    # 과목 묶음이 바뀌면 다시 묻는다
             if key not in cache:
-                chain = chain or bgm.build_chain(MODEL, **OPTIONS)
+                chain = chain or bgm.build_chain()
                 try:                                             # 실패만 저장하지 않는다. '역량 없음'(빈 목록)은 저장해야
                     answer = chain.invoke({"major": name, "n": len(part), "subjects": "\n".join(f"- {s}" for s in part)})
                 except Exception as e:                           # 다시 묻지 않고, 실행할 때마다 결과가 바뀌지 않는다

@@ -2,6 +2,7 @@
 
 앞 단계:  python work24_careers.py 10 40
 실행:     python build_jobs_multi.py sample   # 고용24 직무 16개만 추출해 눈으로 확인 (먼저)
+          python build_jobs_multi.py compare  # 이전 모델의 답과 비교 (LLM 을 부르지 않는다)
           python build_jobs_multi.py          # 고용24 + LG 전체 추출 후 후보 목록 출력
 출력:     data_multi/work24/staged_jobs.json, extracted.json, skill_candidates.csv
 
@@ -21,6 +22,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from llm_config import MODEL, OLD_MODEL, chat
 from vocab import canonicalize_all, canonicalize_soft
 from vocab_ext import NEW, canonicalize_ext, is_lg
 from work24_careers import OUT, ROOT
@@ -29,8 +31,6 @@ LG_STAGED = ROOT / "data" / "staged_jobs.json"
 STAGED = OUT / "staged_jobs.json"
 EXTRACTED = OUT / "extracted.json"
 CANDIDATES = OUT / "skill_candidates.csv"
-
-MODEL = "gpt-4o-mini"
 
 # 원본 transform_v2 의 프롬프트·스키마는 "기술·도구 이름만" 이라 영업·제조·사무직이 비어 버린다 → 따로 만든다.
 # "제품 이름은 넣지 마라" 고 시키면 잘 안 지켜진다. 대신 전부 적고 종류를 표시하게 한 뒤, 버릴 종류는 코드가 거른다.
@@ -138,22 +138,21 @@ def payload(row: dict) -> dict:
             "preferred": bullets(row["preferred_lines"])}
 
 
-def cache_key(row: dict) -> str:
-    """공고 내용이나 프롬프트가 바뀌면 다시 뽑도록 둘 다 키에 넣는다."""
-    body = MODEL + SYSTEM + json.dumps(JobSkills.model_json_schema(), ensure_ascii=False) + json.dumps(payload(row), ensure_ascii=False, sort_keys=True)
+def cache_key(row: dict, model: str = MODEL) -> str:
+    """공고 내용이나 프롬프트, 모델이 바뀌면 다시 뽑도록 모두 키에 넣는다."""
+    body = model + SYSTEM + json.dumps(JobSkills.model_json_schema(), ensure_ascii=False) + json.dumps(payload(row), ensure_ascii=False, sort_keys=True)
     return row["job_id"] + "|" + hashlib.sha1(body.encode()).hexdigest()[:10]
 
 
 def build_chain():
     from dotenv import load_dotenv
     from langchain_core.prompts import ChatPromptTemplate
-    from langchain_openai import ChatOpenAI
     load_dotenv(ROOT / ".env")
     prompt = ChatPromptTemplate.from_messages([
         ("system", "{system}"),
         ("human", "직무명: {role}\n소속: {org}\n채용구분: {career_type}\n\n"
                   "[업무 서술]\n{duties}\n\n[필수 사항]\n{required}\n\n[우대 사항]\n{preferred}")])
-    return prompt.partial(system=SYSTEM) | ChatOpenAI(model=MODEL, temperature=0).with_structured_output(JobSkills)
+    return prompt.partial(system=SYSTEM) | chat().with_structured_output(JobSkills)
 
 
 def names(ext: dict, preferred: bool | None = None) -> list[str]:
@@ -192,8 +191,14 @@ def graph_jobs() -> list[dict]:
     if not EXTRACTED.exists():
         raise SystemExit("직무 추출 결과가 없습니다. python build_jobs_multi.py 를 먼저 실행하세요.")
     cache = json.loads(EXTRACTED.read_text(encoding="utf-8"))
-    jobs = []
-    for r in load_work24() + load_lg():
+    rows, jobs = load_work24() + load_lg(), []
+    left = sum(cache_key(r) not in cache for r in rows)
+    if left:                                                 # 모델이나 프롬프트를 바꾸고 다시 뽑지 않으면 직무가 조용히 빠진다
+        message = f"직무 {len(rows)}개 중 {left}개는 {MODEL} 로 뽑은 결과가 없습니다. python build_jobs_multi.py 를 먼저 실행하세요."
+        if left > len(rows) * 0.1:
+            raise SystemExit(message)
+        print("! " + message)                                 # 몇 개만 계속 실패하면 빼고 진행한다
+    for r in rows:
         ext = cache.get(cache_key(r))
         if ext is None:
             continue
@@ -294,6 +299,28 @@ def report(rows: list[dict], got: dict[str, dict]) -> None:
     print(", ".join(f"{spelling[k].most_common(1)[0][0]}({len(companies[k])}/{len(jobs[k])})" for k in ranked[:40]))
 
 
+def compare() -> None:
+    """같은 공고를 이전 모델과 지금 모델이 어떻게 뽑았나. 정답이 없으므로 어느 쪽이 맞는지는 공고를 보고 판단해야 한다."""
+    cache = json.loads(EXTRACTED.read_text(encoding="utf-8"))
+    rows = [r for r in load_work24() + load_lg() if cache_key(r) in cache and cache_key(r, OLD_MODEL) in cache]
+    print(f"두 모델이 모두 뽑은 직무 {len(rows)}개")
+    if not rows:
+        return
+    found = {}
+    for model in (OLD_MODEL, MODEL):
+        exts = [(r, cache[cache_key(r, model)]) for r in rows]
+        items = [(i, r) for r, e in exts for i in e["items"] if i["kind"] in KEEP]
+        found[model] = [skills_of(e, r) for r, e in exts]
+        print(f"  {model}: 뽑은 항목 {len(items)}개 (근거가 공고와 다른 것 {sum(not grounded(i, r) for i, r in items)}개, 버린 것 {sum(not supported(i, r) for i, r in items)}개), "
+              f"역량이 있는 직무 {sum(bool(s) for s in found[model])}개, 2개 이상 {sum(len(s) >= 2 for s in found[model])}개")
+    old, new = Counter(s for x in found[OLD_MODEL] for s in x), Counter(s for x in found[MODEL] for s in x)
+    print("직무 수가 많이 바뀐 역량 (이전 → 지금): " + ", ".join(f"{s} {old[s]}→{new[s]}" for s in sorted(old | new, key=lambda s: (-abs(new[s] - old[s]), s))[:20]))
+    diff = [(r, sorted(set(a) - set(b)), sorted(set(b) - set(a))) for r, a, b in zip(rows, found[OLD_MODEL], found[MODEL]) if set(a) != set(b)]
+    print(f"역량이 달라진 직무 {len(diff)}개 중 많이 달라진 30개:")
+    for r, gone, came in sorted(diff, key=lambda d: -len(d[1]) - len(d[2]))[:30]:
+        print(f"  {r['company']} | {r['role'][:30]} | 빠짐 {', '.join(gone) or '-'} | 생김 {', '.join(came) or '-'}")
+
+
 def main(sample: bool) -> None:
     rows = load_work24()
     if sample:
@@ -320,6 +347,6 @@ def main(sample: bool) -> None:
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] not in ([], ["sample"]):
+    if sys.argv[1:] not in ([], ["sample"], ["compare"]):
         raise SystemExit(__doc__)
-    main(sample=sys.argv[1:] == ["sample"])
+    compare() if sys.argv[1:] == ["compare"] else main(sample=sys.argv[1:] == ["sample"])

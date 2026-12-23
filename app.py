@@ -6,7 +6,6 @@ import os
 import unicodedata
 from dotenv import load_dotenv
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, Field
 
 from vocab import CANON
@@ -15,6 +14,7 @@ from graph_store import (find_majors_by_skills, find_jobs_by_skills,
                          find_jobs_by_name, find_majors_for_job, major_strengths, graph_meta)
 
 import questions as wide
+from llm_config import chat
 
 load_dotenv()
 
@@ -60,13 +60,8 @@ class Tags(BaseModel):
     # 전공 추출의 "4~8개", my_service의 "정확히 3개"와 같은 함정. 개수는 근거가 정한다.
     tags: list[str] = Field(description="답변에 직접 근거가 있는 태그만. 근거 없으면 넣지 않는다. 최대 5개", max_length=5)
 
-# temperature=0 만으로는 진짜 결정적이지 않다 — OpenAI는 배치·GPU 스케줄링에 따라 같은 입력에도 답이 달라질 수 있다고
-# 공식 문서에서 밝힌다. seed 를 고정하면 "대체로(mostly)" 재현되도록 해 준다 (완전 보장은 아니지만 훨씬 안정적).
-# 실측(9/18): 같은 대화로 [진로 추천] 문단을 두 번 돌렸더니 문장이 달라짐 — [핵심 요약]은 이미 동일했다(그래프 조회는
-# LLM 이 없어 항상 결정적). 태거(_llm)·설명 문단(_build_explain_chain) 둘 다에 적용한다.
-SEED = 20260915   # 아무 정수나 상관없다 — "이 프로젝트가 이 숫자로 고정했다"는 사실만 중요하다
-
-_llm = ChatOpenAI(model="gpt-4o-mini", temperature=0, seed=SEED)
+# temperature=0 이어도 같은 입력에 답이 조금 달라질 수 있다. 순위는 LLM 이 아니라 그래프 조회가 정하므로 태그가 같으면 결과도 같다.
+_llm = chat()
 _TAG_PROMPT = ChatPromptTemplate.from_messages([
     ("system",
      "사용자 답변에서 역량 태그를 뽑습니다.\n"
@@ -571,7 +566,7 @@ def build_explain_prompt(r: dict) -> str:
     return "\n".join(lines)
 
 def _build_explain_chain():
-    llm = ChatOpenAI(model="gpt-4o-mini", temperature=0, seed=SEED, timeout=20, max_retries=2)
+    llm = chat(timeout=20, max_retries=2)
     prompt = ChatPromptTemplate.from_messages([
         ("system", EXPLAIN_SYSTEM.replace("LG 직무", graph_meta().get("job_scope", "LG 직무"))),
         ("human", "{evidence}"),
