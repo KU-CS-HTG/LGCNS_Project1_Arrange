@@ -133,7 +133,8 @@ def run(answers: list[str], session: dict, trait_tags: list[str] | None = None,
 
     if WIDE and not tags and not session.get("asked_again"):  # 관심 분야가 하나라도 잡히면 되묻지 않는다 (3번 답이 순위를 나눈다)
         session["asked_again"] = True
-        return {"followup": wide.FOLLOWUP}
+        missed = f"'{', '.join(unmatched)}' 쪽은 지금 가진 자료로 이을 수 있는 역량이 없어. " if unmatched else ""
+        return {"followup": missed + wide.FOLLOWUP, "unmatched": unmatched}
     if not WIDE and len(tags) < 2 and not session.get("asked_again"):     # 조건부 분기, 1회
         session["asked_again"] = True
         return {"followup": QUESTIONS[0]}
