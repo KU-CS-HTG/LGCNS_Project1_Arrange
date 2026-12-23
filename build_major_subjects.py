@@ -21,7 +21,7 @@ from map_subjects import normalize
 CUR = Path(__file__).resolve().parent / "data_multi" / "curriculum"
 MIN_SCHOOLS = 10        # 이 수 이상의 대학에 있는 학과만
 MIN_COURSES = 10        # 학교-학과의 교과목이 이보다 적으면 입력이 덜 된 것으로 보고 뺀다
-MIN_RATIO, MIN_KEEP, MAX_KEEP = 0.2, 20, 60   # 개설 비율 0.2 이상. 모자라면 상위 20개(2곳 이상), 최대 60개
+MIN_RATIO, MIN_KEEP, MAX_KEEP = 0.2, 20, 60   # 개설 비율 0.2 이상. 모자라면 상위 20개까지(2곳 이상), 최대 60개
 
 NOT_MAJOR = r"^(기타모집단위|자유전공|자율전공|교양|교직)"
 NOT_SUBJECT = r"인턴|현장실습|연구학점|세미나|캡스톤|capstone|졸업|채플|멘토링|진로(?:설계|탐색|상담과?취업)|전공(?:진로|탐색)|취업|학업설계|미래설계|지도교수"
@@ -121,7 +121,12 @@ def select(g: pd.DataFrame) -> pd.DataFrame:
     total = g["학교명"].nunique()
     t = g.groupby("key").agg(대학수=("학교명", "nunique"), 과목명=("과목", lambda s: s.mode().iloc[0])).reset_index()
     t = t[t["대학수"] >= 2].sort_values(["대학수", "key"], ascending=[False, True])
-    n = max(int((t["대학수"] >= MIN_RATIO * total).sum()), MIN_KEEP)
+    n = int((t["대학수"] >= MIN_RATIO * total).sum())
+    if n < MIN_KEEP:
+        n = min(MIN_KEEP, len(t))
+        if len(t) > n:                                          # 대학 수가 같은 과목이 20번째에서 갈리면 모두 뺀다.
+            cut = t["대학수"].iloc[n]                             # 일부만 넣으면 가나다순으로 뽑히기 때문 (국제학: 데이터베이스 O, 동아시아국제관계 X)
+            n = int((t["대학수"] > cut).sum())
     return t.head(min(n, MAX_KEEP)).assign(전체대학=total)
 
 
