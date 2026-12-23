@@ -8,7 +8,7 @@
     필수: 과목명이 그 역량을 바로 가리킨다. 답하지 않으면 '놓침'
     허용: 보기에 따라 맞을 수 있다. 답해도 안 해도 채점하지 않는다
     그 밖의 답은 모두 '틀림'
-프롬프트와 과목 묶음(12개)은 build_majors_multi.py 와 같다. 앱이 쓰는 majors_raw.json 과 그래프는 건드리지 않는다.
+프롬프트와 과목 묶음(12개)은 build_majors_multi.py 와 같다. 앱이 쓰는 그래프와 build_majors_multi.py 가 저장한 답은 건드리지 않는다.
 """
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ SAVED = ROOT / "data_multi" / "model_compare.json"
 CHUNK, REPEAT, WORKERS = 12, 3, 6
 # 이름: (모델, 설정, 입력 가격, 출력 가격) — 가격은 100만 토큰당 달러 (2026-12-23 검색. 바뀔 수 있다)
 MODELS = {
-    "4o-mini (지금)": ("gpt-4o-mini", {"temperature": 0}, 0.15, 0.60),
+    "4o-mini": ("gpt-4o-mini", {"temperature": 0}, 0.15, 0.60),
     "6-luna 추론 없음": ("gpt-6-luna", {"reasoning_effort": "none", "temperature": 0}, 0.10, 0.50),
     "6-luna 추론 medium": ("gpt-6-luna", {"reasoning_effort": "medium"}, 0.10, 0.50),
 }
@@ -49,6 +49,7 @@ def ask(chain, major: str, part: list[str]) -> dict:
 
 def collect(answers: dict) -> dict:
     saved = json.loads(SAVED.read_text(encoding="utf-8")) if SAVED.exists() else {}
+    saved = {k.replace("4o-mini (지금)|", "4o-mini|", 1): v for k, v in saved.items()}      # 모델을 바꾸기 전에 저장한 이름
     for label, (model, options, *_) in MODELS.items():
         todo = [(f"{label}|{run}|{major}|{'/'.join(a['과목'][i:i + CHUNK])}", major, a["과목"][i:i + CHUNK])
                 for run in range(REPEAT) for major, a in answers.items() for i in range(0, len(a["과목"]), CHUNK)]
