@@ -62,7 +62,7 @@ EXISTING: list[tuple[str, str]] = [
     ("Electrical Engineering", r"전기(?!화학|차| 화학)|전자(?!기)|회로|\bHW\b|H/W|하드웨어|Embedded|MCU|전장"), ("Power Systems", r"전력"), ("BMS", r"\bBMS\b"), ("Telecommunications", r"3GPP|광통신|전파|Open5GS|SrsLTE|통신 관리|네트워크·통신"),
     ("Semiconductor", r"반도체|PECVD|PEALD|플라즈마|\bIC\b"), ("Display", r"Display|Panel|Touch"), ("Optics", r"광학"),
     ("Electrochemistry", r"전기 ?화학|배터리|전지|전극|양극|\bCell\b|셀 (개발|설계)"), ("Process Engineering", r"공정(?!거래|CM| 물류)"), ("Materials Engineering", r"소재|재료|재질|용접"), ("Metallurgical Engineering", r"금속"),
-    ("Chemical Engineering", r"화학(?!.*시뮬)"), ("Manufacturing", r"생산/제조|제품 ?제조|생산 ?기술|스마트팩토리|지능형 공장|디지털 제조|제조 (기술|도메인|AI|공정)|설비 (개발|제작|기술)"),
+    ("Chemical Engineering", r"화학(?!.*시뮬)"), ("Manufacturing", r"생산/제조|제조$|생산 ?기술|스마트팩토리|지능형 공장|디지털 제조|제조 (기술|도메인|AI|공정)|설비 (개발|제작|기술)"),
     ("Simulation", r"시뮬레이[션터]|Simulat|가상 검증"), ("MATLAB", r"MATLAB"), ("Simulink", r"Simulink"), ("CFD", r"\bCFD\b"), ("SEM", r"\bSEM\b"), ("Optimization", r"Gurobi|Xpress"),
     ("Accounting", r"회계|세무|결산|원가(?! ?(/|절감|개선|경쟁력|혁신))|감사(?!.*(규제|법))"), ("Finance", r"재무|자금|금융|여신|증권|공시|\bIR\b|주주|투자|Valuation|가치 평가|채권"), ("Human Resources", r"인사(?!이트)|\bHR(D|BP)?\b|노무|노사|노경|채용|노동|취업규칙|단체교섭|복리후생|조직문화"),
     ("Marketing", r"마케팅|시장 ?(및|분석|조사|동향)|브랜딩|브랜드(?! ?디자인)|상품 ?(기획|개발)|신제품 기획|프로모션|캠페인"), ("Digital Marketing", r"퍼포먼스|이커머스|Google (Analytics|Search)|Adobe Analytics|\bSNS\b|디지털·소셜"),

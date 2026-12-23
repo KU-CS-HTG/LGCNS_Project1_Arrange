@@ -193,8 +193,8 @@ TOOLS = re.compile(r"(?<![A-Za-z])(auto ?cad|catia|creo|solid ?works|inventor|ma
 
 
 def written(row: dict, preferred: bool | None = None) -> list[str]:
-    """LLM 없이 공고에서 바로 읽는 역량: 직무명에 적힌 것 (부서 이름인 [ ] 안은 뺀다) 과 도구 이름."""
-    title = [] if preferred else canonicalize_ext(re.sub(r"\[.*?\]", " ", row["role"]).strip())
+    """LLM 없이 공고에서 바로 읽는 역량: 직무명에 적힌 것 (부서 이름인 [ ] 안과 끝의 "직원 채용" 은 뺀다) 과 도구 이름."""
+    title = [] if preferred else canonicalize_ext(re.sub(r"\[.*?\]|(직원)? *(채용|모집) *$", " ", row["role"]).strip())
     lines = (row["preferred_lines"] if preferred is not False else []) + (row["duty_lines"] + row["required_lines"] if not preferred else [])
     return list(dict.fromkeys(title + [s for t in TOOLS.findall(" / ".join(lines)) for s in canonicalize_ext(t)]))
 
