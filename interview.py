@@ -52,8 +52,9 @@ from question_agent import generate_next_question                    # noqa: E40
 from schemas import StudentProfileAnalysis                            # noqa: E402
 
 import questions as wide
-from graph_store import graph_meta
+from graph_store import graph_meta, taggable_skills
 from vocab import TRAIT_TO_SKILL, canonicalize
+from vocab_ext import canonicalize_ext
 
 WIDE = bool(graph_meta().get("job_scope"))   # app.WIDE 와 같은 뜻
 
@@ -180,12 +181,16 @@ def profile_to_inputs(profile: StudentProfileAnalysis, intro: str | None = None,
     interest_tags: list[str] = []
     interest_evidence: dict[str, str] = {}
     leftover: list[str] = []
+    known = set(taggable_skills())
     for item in list(interest.domains) + list(interest.activities):
         canon = canonicalize(item, strict=True)
-        if canon and canon not in interest_tags:
-            interest_tags.append(canon)
-            interest_evidence[canon] = f"{item} ← \"{interest.evidence}\""
-        elif not canon:
+        # 사전과 똑같지 않으면 키워드로 찾는다 ("SNS 계정 운영" → Digital Marketing). 그래프에 있는 역량만 받는다
+        found = [canon] if canon else [s for s in canonicalize_ext(item) if s in known]
+        for skill in found:
+            if skill not in interest_tags:
+                interest_tags.append(skill)
+                interest_evidence[skill] = f"{item} ← \"{interest.evidence}\""
+        if not found:
             leftover.append(item)
 
     # Q1 용 텍스트: 자기소개 원문(있으면) + 사전에 없던 표현. 둘 다 없으면 evidence 문장이라도 넘긴다.
