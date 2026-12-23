@@ -187,8 +187,24 @@ def supported(item: dict, row: dict) -> list[str]:
     return [n for n in split_name(item["name"]) if ok or grounded({"evidence": n}, row)]
 
 
+# 공고에 이 이름이 있으면 그 도구를 쓴다는 뜻이 분명한 것. LLM 은 "Auto CAD, Creo, SolidWorks, CATIA 등" 에서 앞의 몇 개만 적기도 한다
+TOOLS = re.compile(r"(?<![A-Za-z])(auto ?cad|catia|creo|solid ?works|inventor|matlab|simulink|minitab|pytorch|tensorflow|opencv|python|javascript|typescript|"
+                   r"kubernetes|docker|terraform|jenkins|postgresql|mongodb)(?![A-Za-z])", re.I)
+
+
+def written(row: dict, preferred: bool | None = None) -> list[str]:
+    """LLM 없이 공고에서 바로 읽는 역량: 직무명에 적힌 것 (부서 이름인 [ ] 안은 뺀다) 과 도구 이름."""
+    title = [] if preferred else canonicalize_ext(re.sub(r"\[.*?\]", " ", row["role"]).strip())
+    lines = (row["preferred_lines"] if preferred is not False else []) + (row["duty_lines"] + row["required_lines"] if not preferred else [])
+    return list(dict.fromkeys(title + [s for t in TOOLS.findall(" / ".join(lines)) for s in canonicalize_ext(t)]))
+
+
 def skills_of(ext: dict, row: dict, preferred: bool | None = None) -> list[str]:
-    """확장 어휘로 본 이 직무의 역량."""
+    """확장 어휘로 본 이 직무의 역량. LLM 이 찾은 것에 공고에 그대로 적힌 것을 더한다."""
+    return list(dict.fromkeys(found_by_llm(ext, row, preferred) + written(row, preferred)))
+
+
+def found_by_llm(ext: dict, row: dict, preferred: bool | None = None) -> list[str]:
     return list(dict.fromkeys(s for i in ext["items"] if i["kind"] in KEEP and preferred in (None, i["preferred"])
                               for n in supported(i, row) for s in canonicalize_ext(n)))
 
@@ -238,6 +254,8 @@ def coverage(rows: list[dict], got: dict[str, dict]) -> None:
     items = [(i, r) for r, e in done for i in e["items"] if i["kind"] in KEEP]
     print(f"  공고에서 확인되지 않아 버린 항목: {sum(not supported(i, r) for i, r in items)}/{len(items)}개")
     print("새 역량 (직무 수/회사 수, LG 는 1곳): " + ", ".join(f"{s}({jobs[s]}/{len(firms[s])})" for s, *_ in NEW))
+    more = [(r, x) for r, e in done if (x := [s for s in written(r) if s not in found_by_llm(e, r)])]
+    print(f"LLM 이 놓쳐서 직무명·도구 이름으로 채운 직무 {len(more)}개: " + " / ".join(f"{r['company']} {r['role'][:20]} → {', '.join(x)}" for r, x in more[:40]))
     few = [(r, e) for r, e in done if r["source"] != "LG" and len(skills_of(e, r)) < 2]
     print(f"고용24에서 아직 2개 미만인 직무 {len(few)}개 중 앞 25개:")
     for r, e in few[:25]:
