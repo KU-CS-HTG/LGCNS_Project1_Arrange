@@ -19,7 +19,7 @@ from vocab import CANON, PARENT, canonicalize
 # (역량, 공고 표현 규칙, 과목명 규칙, 상위 역량)
 NEW: list[tuple[str, str, str, str | None]] = [
     ("Quality Management", r"(?<!데이터 )(?<!서비스 )(?<!무선망 )품질(?! 지표)|\bQA\b|\bSQM\b|불량|(치수|외관).*검사|^검사 업무|검사 및 성적서", r"품질|신뢰성공학", "Industrial Engineering"),
-    ("Production Management", r"생산 ?(및 )?(관리|운영|계획|실적|업무|시스템|성|데이터|관련)|생산$|제조.*운영|제조 및 공정", r"생산(관리|운영|계획|시스템|경영)|제조(관리|시스템)", "Industrial Engineering"),
+    ("Production Management", r"생산 ?(및 |현장 ?)?(관리|운영|계획|실적|업무|시스템|성|데이터|관련)|생산$|제조.*운영|제조 및 공정", r"생산(관리|운영|계획|시스템|경영)|제조(관리|시스템)", "Industrial Engineering"),
     ("Industrial Engineering", r"산업공학|\bPI\(|프로세스 개선|5S|이산사건", r"산업공학|작업(관리|측정)|인간공학|경영과학|공정관리", None),
     ("Supply Chain Management", r"구매|물류(?!.*(설비|장비))|재고|조달|공급망|\bSCM\b|입·?출고|입고|(?<!부)자재|(?<!인재 )소싱|협력사", r"물류|공급망|공급사슬|구매|재고|SCM", None),
     ("International Trade", r"통관|무역|관세|수출입|Tariff", r"무역|관세|통관(?!제)|국제(상무|통상|거래)|수출입", None),
@@ -35,7 +35,7 @@ NEW: list[tuple[str, str, str, str | None]] = [
     ("Business Strategy", r"(사업|경영|기업).*(전략|기획|발굴|개발|기회|모델|환경 분석)|(?<!이행 )(?<!보안 )전략 수립|경영 ?관리|경영지원|신사업|KPI|경영진단|AX 전략|DT 전략", r"경영전략|전략경영|사업계획|경영정책", "Management"),
     ("Real Estate", r"부동산", r"부동산", None),
     ("Hospitality", r"객실|호텔|예약|카지노|관광|퇴실|레포츠", r"관광|호텔|호스피탈리티|항공(객실|서비스)|외식|카지노|서비스실무", None),
-    ("Media Content", r"콘텐츠|홍보|광고|미디어|영상(?! 장비)|Premiere|스토리텔링", r"콘텐츠|광고|홍보|PR|(?<!멀티)(?<!3D)미디어(?! ?독일|영어)|(?<!공명)(?<!초음파)(?<!조영)(?<!방사선)(?<!보건)영상(?!학|해부|의학|진단|정보|처리)|(?<!기내)방송|스토리텔링", None),
+    ("Media Content", r"콘텐츠|홍보|광고|미디어|영상(?! ?(장비|분석|처리|인식|검출|데이터))|Premiere|스토리텔링", r"콘텐츠|광고|홍보|PR|(?<!멀티)(?<!3D)미디어(?! ?독일|영어)|(?<!공명)(?<!초음파)(?<!조영)(?<!방사선)(?<!보건)영상(?!학|해부|의학|진단|정보|처리)|(?<!기내)방송|스토리텔링", None),
     ("UI/UX Design", r"UI/UX|Figma|디자인 시스템|웹 디자인", r"UX|UI|사용자|인터페이스|인터랙션|웹디자인", "Design"),
     ("Graphic Design", r"그래픽|시각 디자인|일러스트|포토샵|Photoshop|Illustrator|(브랜드|패키지|전집|홍보물) ?디자인", r"(?<!컴퓨터)그래픽|컴퓨터 ?그래픽(?!스)|시각디자인|타이포|편집디자인|일러스트|패키지|브랜드디자인", "Design"),
     # 의류학·패션디자인학의 핵심 역량이라 회사가 1곳(컬리)뿐이어도 남긴다 — 기준의 유일한 예외
@@ -50,7 +50,7 @@ EXISTING: list[tuple[str, str]] = [
     ("Cloud", r"클라우드|\bCloud\b|HelmChart|ArgoCD|\bECS\b|\bIaC\b|K8S"), ("AWS", r"\bAWS\b"), ("Kubernetes", r"K8S"), ("CI/CD", r"CI/CD"),
     ("Security", r"보안(?!.*서비스 품질)|정보보호|모의 ?해킹|모의 공격|취약점|접근권한"), ("Network", r"네트[워웍]|TCP/IP|\bDNS\b|무선망"),
     ("Machine Learning", r"\bAI\b|딥러닝|인공지능|DL/ML|VLM|Generative"), ("Deep Learning", r"딥러닝|Deep Learning|DL/ML"),
-    ("Computer Vision", r"Vision|객체 인식|시각 AI"), ("LLM", r"\bLLM\b|생성형|GenAI|언어 AI|Agentic|AI Agent"),
+    ("Computer Vision", r"Vision|객체 인식|시각 AI|영상 ?(처리|인식)"), ("LLM", r"\bLLM\b|생성형|GenAI|언어 AI|Agentic|AI Agent"),
     ("Data Analysis", r"데이터.*(분석|해석)|Tableau|Spotfire|Google Analytics|\bBI\b|지표 분석|예측 모[형델]"), ("Database", r"\bDB\b|MS-SQL|DBeaver|데이터 (아키텍처|플랫폼)|Delta Lake"),
     ("Data Modeling", r"데이터.*모델링"), ("Statistics", r"통계|\bSAS\b|\bSPSS\b|실험 설계"),
     ("Programming", r"프로그래밍 언어|\bC/C\b|JSP|ASP\.Net|Objective-C|PRO-C|HTML|\bCSS\b|Powershell|FastAPI"), ("C", r"C언어|C/C\+\+|PRO-C"), ("C++", r"C\+\+"), ("C#", r"C#"), ("Java", r"\bJava\b(?!Script)|JSP"),
@@ -62,9 +62,9 @@ EXISTING: list[tuple[str, str]] = [
     ("Electrical Engineering", r"전기(?!화학|차| 화학)|전자(?!기)|회로|\bHW\b|H/W|하드웨어|Embedded|MCU|전장"), ("Power Systems", r"전력"), ("BMS", r"\bBMS\b"), ("Telecommunications", r"3GPP|광통신|전파|Open5GS|SrsLTE|통신 관리|네트워크·통신"),
     ("Semiconductor", r"반도체|PECVD|PEALD|플라즈마|\bIC\b"), ("Display", r"Display|Panel|Touch"), ("Optics", r"광학"),
     ("Electrochemistry", r"전기 ?화학|배터리|전지|전극|양극|\bCell\b|셀 (개발|설계)"), ("Process Engineering", r"공정(?!거래|CM| 물류)"), ("Materials Engineering", r"소재|재료|재질|용접"), ("Metallurgical Engineering", r"금속"),
-    ("Chemical Engineering", r"화학(?!.*시뮬)"), ("Manufacturing", r"생산/제조|생산 ?기술|스마트팩토리|지능형 공장|디지털 제조|제조 (기술|도메인|AI|공정)|설비 (개발|제작|기술)"),
+    ("Chemical Engineering", r"화학(?!.*시뮬)"), ("Manufacturing", r"생산/제조|제품 ?제조|생산 ?기술|스마트팩토리|지능형 공장|디지털 제조|제조 (기술|도메인|AI|공정)|설비 (개발|제작|기술)"),
     ("Simulation", r"시뮬레이[션터]|Simulat|가상 검증"), ("MATLAB", r"MATLAB"), ("Simulink", r"Simulink"), ("CFD", r"\bCFD\b"), ("SEM", r"\bSEM\b"), ("Optimization", r"Gurobi|Xpress"),
-    ("Accounting", r"회계|세무|결산|원가|감사"), ("Finance", r"재무|자금|금융|여신|증권|공시|\bIR\b|주주|투자|Valuation|가치 평가|채권"), ("Human Resources", r"인사(?!이트)|\bHR(D|BP)?\b|노무|노사|노경|채용|노동|취업규칙|단체교섭|복리후생|조직문화"),
+    ("Accounting", r"회계|세무|결산|원가(?! ?(/|절감|개선|경쟁력|혁신))|감사"), ("Finance", r"재무|자금|금융|여신|증권|공시|\bIR\b|주주|투자|Valuation|가치 평가|채권"), ("Human Resources", r"인사(?!이트)|\bHR(D|BP)?\b|노무|노사|노경|채용|노동|취업규칙|단체교섭|복리후생|조직문화"),
     ("Marketing", r"마케팅|시장 ?(및|분석|조사|동향)|브랜딩|브랜드(?! ?디자인)|상품 ?(기획|개발)|신제품 기획|프로모션|캠페인"), ("Digital Marketing", r"퍼포먼스|이커머스|Google (Analytics|Search)|Adobe Analytics|\bSNS\b|디지털·소셜"),
     ("Sales", r"영업|Sales|세일즈|거래처|고객 (발굴|관계)|판매채널|수주"), ("Design", r"디자인"),
 ]

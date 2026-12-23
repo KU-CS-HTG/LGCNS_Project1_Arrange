@@ -1,8 +1,8 @@
 """고용24 공고 + LG 공고 → 역량 추출 → 어휘(vocab)에 추가할 후보 목록.
 
 앞 단계:  python work24_careers.py 10 40
-실행:     python build_jobs_multi.py sample   # 고용24 직무 16개만 추출해 눈으로 확인 (먼저)
-          python build_jobs_multi.py compare  # 이전 모델의 답과 비교 (LLM 을 부르지 않는다)
+실행:     python build_jobs_multi.py sample   # 직무 18개만 추출해 눈으로 확인 (먼저)
+          python build_jobs_multi.py compare  # 이전 모델·프롬프트의 답과 비교 (LLM 을 부르지 않는다)
           python build_jobs_multi.py          # 고용24 + LG 전체 추출 후 후보 목록 출력
 출력:     data_multi/work24/staged_jobs.json, extracted.json, skill_candidates.csv
 
@@ -22,7 +22,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from llm_config import MODEL, OLD_MODEL, chat
+from llm_config import MODEL, chat
 from vocab import canonicalize_all, canonicalize_soft
 from vocab_ext import NEW, canonicalize_ext, is_lg
 from work24_careers import OUT, ROOT
@@ -45,7 +45,7 @@ class Item(BaseModel):
 
 
 class JobSkills(BaseModel):
-    items: list[Item] = Field(description="직무명·업무 서술·필수·우대에서 찾은 항목. 최대 12개")
+    items: list[Item] = Field(description="직무명·업무 서술·필수·우대에서 찾은 항목. 최대 25개")
 
 
 SYSTEM = """채용공고 한 건을 읽고, 이 직무에 필요한 항목을 찾아 종류를 표시한다.
@@ -59,9 +59,12 @@ SYSTEM = """채용공고 한 건을 읽고, 이 직무에 필요한 항목을 �
 - 어학·자격·경력: 영어, 운전면허, 기사 자격증, 학력, 경력 연수
 
 [방법]
-1. 먼저 직무명과 업무 서술에서 '업무' 를 1~4개 찾는다. 기술 이름이 하나도 없는 직무에도 '업무' 는 있다.
+1. 먼저 직무명과 업무 서술에서 '업무' 를 1~6개 찾는다. 기술 이름이 하나도 없는 직무에도 '업무' 는 있다.
+   한 공고에 여러 직무가 함께 적혀 있으면 직무마다 1개씩 찾는다.
 2. 업무 서술이 물건 이름만 나열해도 직무명을 보고 하는 일을 쓴다.
-3. 그 다음 지식·도구와 나머지를 찾는다.
+3. 그 다음 지식·도구를 필수와 우대에서 빠짐없이 찾는다. 묶어서 줄이지 말고 하나씩 따로 쓴다.
+   "기계/전기/산업공학 등 공학 지식" → "기계공학", "전기공학", "산업공학" / "AutoCAD, Creo 등 설계 Tool" → "AutoCAD", "Creo"
+   나머지 종류(제품·태도·자격)는 합쳐서 5개까지만 쓴다.
 4. 원문에 없는 내용은 쓰지 않는다. 같은 뜻은 한 번만 쓴다.
 
 [예시]
@@ -69,6 +72,10 @@ SYSTEM = """채용공고 한 건을 읽고, 이 직무에 필요한 항목을 �
 → 업무 "매장 운영" · 제품·서비스·품목 "냉장고", "세탁기", "에어컨" · 태도 "성실성"
 직무명: 원료팀 / 업무 서술: 화장품 원료 수입 및 입고 검사 / 필수: 화학 전공, 엑셀 활용 / 우대: 영어 가능자
 → 업무 "수입 업무", "입고 검사" · 지식 "화학" · 도구 "Excel" · 제품·서비스·품목 "화장품 원료" · 어학·자격·경력 "영어"(우대)"""
+
+# 항목 수를 12개로 막았을 때 공고에 적힌 전공·도구가 많이 빠진 LG 직무 (2026-12-23). sample 에서 먼저 본다
+HARD = ("1002127-convergence", "1002076-", "1002080-", "1001202-software-architect", "1002176-비전ai", "1002176-소재개발ai",
+        "1002075-제조지능화-디지털트윈", "1002075-공무-생산인프라-에너지", "1002075-설비기술-fa", "1002075-설비기술-pack-제어")
 
 GENERIC_ROLE = re.compile(r"신입|경력|인턴|사원|직원|채용|모집|정규직|계약직|종합직|일반직|무관|부문|분야|[\W\d_]")
 BULLET = re.compile(r"^(?:[\s\-–—·•∙ㆍ*※▶■□○●◦▪◆◇>✓✔]+|\(?\d{1,2}[.)]\s+|[①-⑳]\s*)+")
@@ -138,9 +145,9 @@ def payload(row: dict) -> dict:
             "preferred": bullets(row["preferred_lines"])}
 
 
-def cache_key(row: dict, model: str = MODEL) -> str:
+def cache_key(row: dict) -> str:
     """공고 내용이나 프롬프트, 모델이 바뀌면 다시 뽑도록 모두 키에 넣는다."""
-    body = model + SYSTEM + json.dumps(JobSkills.model_json_schema(), ensure_ascii=False) + json.dumps(payload(row), ensure_ascii=False, sort_keys=True)
+    body = MODEL + SYSTEM + json.dumps(JobSkills.model_json_schema(), ensure_ascii=False) + json.dumps(payload(row), ensure_ascii=False, sort_keys=True)
     return row["job_id"] + "|" + hashlib.sha1(body.encode()).hexdigest()[:10]
 
 
@@ -242,18 +249,18 @@ def extract(rows: list[dict]) -> dict[str, dict]:
     todo = [r for r in rows if cache_key(r) not in cache]
     print(f"직무 {len(rows)}개 중 새로 추출 {len(todo)}개")
     chain, failed = build_chain() if todo else None, 0
-    for i, row in enumerate(todo, 1):
-        try:
-            cache[cache_key(row)] = chain.invoke(payload(row)).model_dump()
-        except Exception as e:                               # 실패는 캐시하지 않는다 → 다시 실행하면 재시도
-            failed += 1
-            print(f"  ! 실패 {row['job_id']}: {type(e).__name__}")
-            if failed >= 5 and failed == i:
-                raise SystemExit("처음부터 계속 실패합니다. OPENAI_API_KEY 와 네트워크를 확인하세요.") from None
-            continue
+    for start in range(0, len(todo), 20):                    # 20개씩, 한 번에 8개를 동시에 묻는다
+        part = todo[start:start + 20]
+        for row, res in zip(part, chain.batch([payload(r) for r in part], config={"max_concurrency": 8}, return_exceptions=True)):
+            if isinstance(res, Exception):                   # 실패는 캐시하지 않는다 → 다시 실행하면 재시도
+                failed += 1
+                print(f"  ! 실패 {row['job_id']}: {type(res).__name__}")
+            else:
+                cache[cache_key(row)] = res.model_dump()
         EXTRACTED.write_text(json.dumps(cache, ensure_ascii=False, indent=1), encoding="utf-8")
-        if i % 20 == 0:
-            print(f"  {i}/{len(todo)}")
+        if failed == start + len(part):
+            raise SystemExit("처음부터 계속 실패합니다. OPENAI_API_KEY 와 네트워크를 확인하세요.")
+        print(f"  {start + len(part)}/{len(todo)}")
     if failed:
         print(f"실패 {failed}개 — 같은 명령을 다시 실행하면 실패한 것만 재시도합니다.")
     return {r["job_id"]: cache[cache_key(r)] for r in rows if cache_key(r) in cache}
@@ -299,38 +306,46 @@ def report(rows: list[dict], got: dict[str, dict]) -> None:
     print(", ".join(f"{spelling[k].most_common(1)[0][0]}({len(companies[k])}/{len(jobs[k])})" for k in ranked[:40]))
 
 
+def previous(cache: dict, row: dict) -> dict | None:
+    """같은 공고를 이전 설정(모델·프롬프트)으로 뽑은 답 가운데 가장 최근 것. 캐시는 뽑은 순서대로 쌓인다."""
+    old = [v for k, v in cache.items() if k.rsplit("|", 1)[0] == row["job_id"] and k != cache_key(row)]
+    return old[-1] if old else None
+
+
 def compare() -> None:
-    """같은 공고를 이전 모델과 지금 모델이 어떻게 뽑았나. 정답이 없으므로 어느 쪽이 맞는지는 공고를 보고 판단해야 한다."""
+    """같은 공고를 이전 설정과 지금 설정이 어떻게 뽑았나. 정답이 없으므로 어느 쪽이 맞는지는 공고를 보고 판단해야 한다."""
     cache = json.loads(EXTRACTED.read_text(encoding="utf-8"))
-    rows = [r for r in load_work24() + load_lg() if cache_key(r) in cache and cache_key(r, OLD_MODEL) in cache]
-    print(f"두 모델이 모두 뽑은 직무 {len(rows)}개")
+    rows = [(r, old, cache[cache_key(r)]) for r in load_work24() + load_lg() if cache_key(r) in cache and (old := previous(cache, r))]
+    print(f"이전 답과 지금 답이 모두 있는 직무 {len(rows)}개")
     if not rows:
         return
-    found = {}
-    for model in (OLD_MODEL, MODEL):
-        exts = [(r, cache[cache_key(r, model)]) for r in rows]
-        items = [(i, r) for r, e in exts for i in e["items"] if i["kind"] in KEEP]
-        found[model] = [skills_of(e, r) for r, e in exts]
-        print(f"  {model}: 뽑은 항목 {len(items)}개 (근거가 공고와 다른 것 {sum(not grounded(i, r) for i, r in items)}개, 버린 것 {sum(not supported(i, r) for i, r in items)}개), "
-              f"역량이 있는 직무 {sum(bool(s) for s in found[model])}개, 2개 이상 {sum(len(s) >= 2 for s in found[model])}개")
-    old, new = Counter(s for x in found[OLD_MODEL] for s in x), Counter(s for x in found[MODEL] for s in x)
-    print("직무 수가 많이 바뀐 역량 (이전 → 지금): " + ", ".join(f"{s} {old[s]}→{new[s]}" for s in sorted(old | new, key=lambda s: (-abs(new[s] - old[s]), s))[:20]))
-    diff = [(r, sorted(set(a) - set(b)), sorted(set(b) - set(a))) for r, a, b in zip(rows, found[OLD_MODEL], found[MODEL]) if set(a) != set(b)]
-    print(f"역량이 달라진 직무 {len(diff)}개 중 많이 달라진 30개:")
-    for r, gone, came in sorted(diff, key=lambda d: -len(d[1]) - len(d[2]))[:30]:
-        print(f"  {r['company']} | {r['role'][:30]} | 빠짐 {', '.join(gone) or '-'} | 생김 {', '.join(came) or '-'}")
+    found = []
+    for label, k in (("이전", 1), ("지금", 2)):
+        items = [(i, x[0]) for x in rows for i in x[k]["items"] if i["kind"] in KEEP]
+        found.append([skills_of(x[k], x[0]) for x in rows])
+        print(f"  {label}: 뽑은 항목 {len(items)}개 (근거가 공고와 다른 것 {sum(not grounded(i, r) for i, r in items)}개, 버린 것 {sum(not supported(i, r) for i, r in items)}개), "
+              f"역량이 있는 직무 {sum(bool(s) for s in found[-1])}개, 2개 이상 {sum(len(s) >= 2 for s in found[-1])}개")
+    before, after = (Counter(s for x in f for s in x) for f in found)
+    print("직무 수가 많이 바뀐 역량 (이전 → 지금): " + ", ".join(f"{s} {before[s]}→{after[s]}" for s in sorted(before | after, key=lambda s: (-abs(after[s] - before[s]), s))[:20]))
+    diff = [(x[0], sorted(set(a) - set(b)), sorted(set(b) - set(a))) for x, a, b in zip(rows, *found) if set(a) != set(b)]
+    for title, k, n in (("빠진", 1, 30), ("생긴", 2, 20)):
+        sel = sorted((d for d in diff if d[k]), key=lambda d: -len(d[k]))
+        print(f"역량이 {title} 직무 {len(sel)}개 중 많은 {min(n, len(sel))}개:")
+        for d in sel[:n]:
+            print(f"  {d[0]['company']} | {d[0]['role'][:30]} | {', '.join(d[k])}")
 
 
 def main(sample: bool) -> None:
     rows = load_work24()
     if sample:
         step = max(2, len(rows) // 8)                        # 앞쪽 회사에 몰리지 않게 띄엄띄엄
-        rows = rows[::step][:8] + rows[step // 2::step][:8]  # 앞 8개는 프롬프트를 고칠 때 본 것, 뒤 8개는 처음 보는 것
+        rows = [r for r in load_lg() if r["job_id"].startswith(HARD)] + rows[::step][:8]
     else:
         rows += load_lg()
         STAGED.write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
     got = extract(rows)
     if sample:
+        cache = json.loads(EXTRACTED.read_text(encoding="utf-8"))
         for row in rows:
             if ext := got.get(row["job_id"]):
                 print(f"\n■ {row['company']} | {row['role']} | {row['career_type']}")
@@ -341,6 +356,9 @@ def main(sample: bool) -> None:
                 if odd := [f"{i['name']} ← {i['evidence']!r}" for i in ext["items"] if not grounded(i, row)]:
                     print("  ※ 공고에 없는 근거: " + ", ".join(odd))
                 print(f"  → 원본 어휘: {canonicalize_all(names(ext))[0]} / 확장 어휘: {skills_of(ext, row)}")
+                if old := previous(cache, row):
+                    a, b = skills_of(old, row), skills_of(ext, row)
+                    print(f"  → 이전 답과 비교: 빠짐 {[x for x in a if x not in b]} / 생김 {[x for x in b if x not in a]}")
     else:
         report(rows, got)
         coverage(rows, got)

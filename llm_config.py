@@ -8,7 +8,6 @@ from __future__ import annotations
 
 MODEL = "gpt-6-luna"
 OPTIONS = {"reasoning_effort": "none", "temperature": 0}      # 추론 없음
-OLD_MODEL = "gpt-4o-mini"
 
 
 def chat(**options):
