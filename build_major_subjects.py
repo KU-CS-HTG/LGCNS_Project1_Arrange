@@ -1,7 +1,7 @@
 """교육부 자료 → 표준 학과별 공통 과목 (10곳 이상의 대학에 있는 학과)
 
 실행:  python build_major_subjects.py "교육과정_대학(20260928).xlsx"
-출력:  data_multi/curriculum/major_map.csv        학교들이 적은 학과 이름 → 표준학과와 근거 (없을 때만 만든다. 직접 고쳐도 됨)
+출력:  data_multi/curriculum/major_map.csv        10곳 이상의 대학에 있는 이름 → 표준학과 (없을 때만 만든다. 직접 고쳐도 됨)
        data_multi/curriculum/major_pairs.csv      이름이 비슷한 표준학과끼리 합칠지 판단한 근거
        data_multi/curriculum/common_by_major.csv  표준학과별 공통 과목 → build_majors_multi.py 의 입력
 
@@ -28,14 +28,13 @@ NOT_SUBJECT = r"인턴|현장실습|연구학점|세미나|캡스톤|capstone|�
 
 UNIT = r"^.*(?:(?:학부|스쿨|대학)\s+(?=\S.*(?:전공|과)$)|학부(?=\S+전공$))"   # "○○학부 △△전공" 의 앞부분. 뒤에 전공·학과 이름이 있을 때만
 
-# ── 이름을 표준학과로 묶는 규칙 ─────────────────────────────────────────────
-# 표준학과 = 표기를 정리한 이름 그대로 MIN_SCHOOLS 곳 이상의 대학에 있는 학과.
-# 겹침 = 표준학과의 대표 과목(많이 여는 순 CORE 개)을 얼마나 여는가. 많이 여는 과목일수록 크게 센다. 0~1.
+# ── 표준학과 정하기 ────────────────────────────────────────────────────────
+# 표준학과 = 표기를 정리한 이름 그대로 MIN_SCHOOLS 곳 이상의 대학에 있는 학과. 그보다 적은 이름은 쓰지 않는다.
+# (과목이 비슷한 표준학과에 넣어 보기도 했지만 표준학과가 하나도 늘지 않고 규칙만 복잡해져 뺐다)
+# 겹침 = 상대 학과의 대표 과목(많이 여는 순 CORE 개)을 얼마나 여는가. 많이 여는 과목일수록 크게 센다. 0~1.
 CORE = 30
-MIN_OVERLAP = 0.3       # 가장 가까운 표준학과와도 이보다 덜 겹치면 묶지 않는다
-CLOSE = 0.1             # 1위와 이 안쪽이면 과목만으로는 구분하지 못한 것으로 보고 이름을 본다
 
-# 이름만으로 표준학과가 되지만 뜻이 비슷해 확인이 필요한 쌍. 그 이름의 학과끼리 겹치는 만큼 상대와도 겹치면 (SAME 배 이상) 합친다.
+# 각각 표준학과가 되지만 뜻이 비슷해 확인이 필요한 쌍. 그 이름의 학과끼리 겹치는 만큼 상대와도 겹치면 (SAME 배 이상) 합친다.
 PAIRS = {
     "AI융합학": "인공지능학", "건설시스템공학": "토목공학", "건설환경공학": "토목공학", "경찰학": "경찰행정학", "국제경영학": "경영학",
     "글로벌경영학": "경영학", "국제통상학": "무역학", "사회복지상담학": "사회복지학", "산업경영공학": "산업공학", "생활체육학": "체육학",
@@ -43,7 +42,7 @@ PAIRS = {
     "의예": "의학", "한의예": "한의학", "호텔관광경영학": "관광경영학", "회계세무학": "회계학",
 }
 SAME, PAIR_MIN = 0.9, 0.2      # PAIR_MIN: 둘 다 겹침이 아주 낮으면 비율이 높아도 근거가 없다
-PRE_MED = {"의예": "의학", "한의예": "한의학", "치의예": "치의학", "수의예": "수의학"}    # 예과 → 본과. 과목은 다르지만 이어지는 한 과정
+PRE_MED = {"의예", "한의예"}    # 예과 → 본과. 과목은 다르지만 이어지는 한 과정
 
 
 def name_key(names: pd.Series) -> pd.Series:
@@ -102,38 +101,12 @@ def merge_pairs(courses: pd.DataFrame, schools: pd.Series, over: pd.DataFrame) -
 
 
 def build_map(courses: pd.DataFrame) -> pd.DataFrame:
-    """학과 이름 → 표준학과. 판단 근거를 함께 남긴다."""
+    """MIN_SCHOOLS 곳 이상의 대학에 있는 학과 이름 → 표준학과."""
     schools = courses.groupby("name")["학교명"].nunique()
-    alone = schools[schools >= MIN_SCHOOLS].index
-    by = dict(tuple(courses.groupby("name")))
-    rep = merge_pairs(courses, schools, overlap(courses[courses["name"].isin(alone)], {s: core(by[s]) for s in alone}))
-    std_of = {s: rep.get(s, s) for s in alone}
-    merged = courses.assign(std=courses["name"].map(std_of)).dropna(subset=["std"])
-    over = overlap(courses, {s: core(g) for s, g in merged.groupby("std")}).round(2)
-    stem = {s: re.sub(r"(?<=..)(공학|학)$", "", s) for s in over}
-
-    rows = []
-    for name, line in over.iterrows():
-        edu = name.endswith("교육")                                                # 교육 학과는 교육 학과끼리만 비교
-        line = line[[s for s in over if s.endswith("교육") == edu]].sort_values(ascending=False, kind="stable")
-        near = line.index[line >= round(line.iloc[0] - CLOSE, 2)]
-        named = [s for s in near if stem[s] in name]
-        if name in std_of:
-            std, why = std_of[name], "표준학과"
-        elif name in PRE_MED:
-            std, why = std_of.get(PRE_MED[name], PRE_MED[name]), "예과"
-        elif name.startswith("초등"):
-            std, why = name, "초등은 따로"
-        elif line.iloc[0] < MIN_OVERLAP:
-            std, why = name, "겹침 부족"
-        elif len(near) == 1:
-            std, why = near[0], "과목으로 결정"
-        elif named:
-            std, why = named[0], "비슷해서 이름으로 결정"
-        else:
-            std, why = name, "비슷한 학과가 여럿"
-        rows.append((name, std, schools[name], why, line.index[0], line.iloc[0], line.index[1], line.iloc[1]))
-    return pd.DataFrame(rows, columns=["학과이름", "표준학과", "대학수", "근거", "가까운 학과", "겹침", "두 번째", "두 번째 겹침"])
+    schools = schools[schools >= MIN_SCHOOLS]
+    courses = courses[courses["name"].isin(schools.index)]
+    rep = merge_pairs(courses, schools, overlap(courses, {s: core(g) for s, g in courses.groupby("name")}))
+    return pd.DataFrame([(n, rep.get(n, n), c) for n, c in schools.items()], columns=["학과이름", "표준학과", "대학수"])
 
 
 def major_map(courses: pd.DataFrame) -> dict[str, str]:
@@ -169,7 +142,7 @@ def main(path: str) -> None:
     raw = raw[~raw["name"].str.match(NOT_MAJOR) & ~raw["과목"].str.lower().str.contains(NOT_SUBJECT)]
     raw = raw.assign(key=raw["과목"].map({n: subject_key(n) for n in raw["과목"].unique()}))
     mapping = major_map(raw[["학교명", "dep", "name", "key"]].drop_duplicates())
-    raw = raw.assign(표준학과=raw["name"].map(mapping).fillna(raw["name"]))
+    raw = raw.assign(표준학과=raw["name"].map(mapping)).dropna(subset=["표준학과"])
 
     schools = raw.groupby("표준학과")["학교명"].nunique()
     majors = schools[schools >= MIN_SCHOOLS].index
