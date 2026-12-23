@@ -25,6 +25,8 @@ MIN_RATIO, MIN_KEEP, MAX_KEEP = 0.2, 20, 60   # 개설 비율 0.2 이상. 모자
 NOT_MAJOR = r"^(기타모집단위|자유전공|자율전공|교양|교직)"
 NOT_SUBJECT = r"인턴|현장실습|연구학점|세미나|캡스톤|capstone|졸업|채플|멘토링|진로(?:설계|탐색|상담과?취업)|전공(?:진로|탐색)|취업|학업설계|미래설계|지도교수"
 
+UNIT = r"^.*(?:학부|스쿨|대학)\s+(?=\S.*(?:전공|과)$)"      # "○○학부 △△전공" 의 앞부분. 뒤에 전공·학과 이름이 있을 때만
+
 # 표준학과 ← 같은 것으로 볼 이름들 (뜻이 분명한 것만)
 MERGE = {
     "컴퓨터공학": "컴퓨터학 컴퓨터과학 컴퓨터정보공학 컴퓨터소프트웨어공학", "소프트웨어학": "소프트웨어공학 컴퓨터소프트웨어학 소프트웨어융합학",
@@ -50,8 +52,12 @@ MERGE = {
 
 
 def name_key(names: pd.Series) -> pd.Series:
-    """표기 차이를 지운 학과 이름 (노트북 6절과 같은 규칙)."""
-    s = names.str.replace(r"[\s·ㆍ・‧.,]", "", regex=True).str.replace(r"\(.*?\)", "", regex=True)
+    """표기 차이를 지운 학과 이름 (노트북 6절과 같은 규칙).
+
+    띄어쓰기를 지우기 전에 앞의 학부 이름을 뗀다. 'AIT스쿨 컴퓨터공학과' 가 'AIT스쿨컴퓨터공학' 이 되면 묶이지 않기 때문.
+    """
+    s = names.str.replace(r"\(.*?\)|\[.*?\]", "", regex=True).str.strip().str.replace(UNIT, "", regex=True)
+    s = s.str.replace(r"[\s·ㆍ・‧.,]", "", regex=True)
     s = s.map(lambda x: re.sub(r"(전공|과|부)$", "", x) or x)
     known = set(s)
     return s.map(lambda x: x + "학" if x + "학" in known else x)
